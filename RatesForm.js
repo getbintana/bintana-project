@@ -27,10 +27,10 @@ export class RatesForm extends Form {
     }
 
     fill() {
-        this.RatesList.Clear();
+        RatesList.Clear();
         for (const rate of this.rows) {
             const table = "ABCDE".charAt(Math.min(Math.max(rate.RateTable || 0, 0), 4));
-            this.RatesList.Add([
+            RatesList.Add([
                 shortDate(rate.RatesFrom),
                 shortDate(rate.RatesTo),
                 table,
@@ -39,25 +39,25 @@ export class RatesForm extends Form {
                 Locale.Number(rate.CostPerUse, 2),
             ]);
         }
-        this.BtnRateDel.Enabled = false;
+        BtnRateDel.Enabled = false;
     }
 
     RatesList_Select() {
-        const rate = this.RatesList.Index >= 0 ? this.rows[this.RatesList.Index] : null;
-        this.BtnRateDel.Enabled = !!rate;
+        const rate = RatesList.Index >= 0 ? this.rows[RatesList.Index] : null;
+        BtnRateDel.Enabled = !!rate;
         if (!rate) return;
 
-        this.TxtRateFrom.Text    = shortDate(rate.RatesFrom);
-        this.TxtRateTo.Text      = shortDate(rate.RatesTo);
-        this.CmbRateTable.Index  = Math.min(Math.max(rate.RateTable || 0, 0), 4);
-        this.TxtRateStandard.Text = String(rate.StandardRate || 0);
-        this.TxtRateOvertime.Text = String(rate.OvertimeRate || 0);
-        this.TxtRateCostUse.Text  = String(rate.CostPerUse || 0);
+        TxtRateFrom.Text    = shortDate(rate.RatesFrom);
+        TxtRateTo.Text      = shortDate(rate.RatesTo);
+        CmbRateTable.Index  = Math.min(Math.max(rate.RateTable || 0, 0), 4);
+        TxtRateStandard.Text = String(rate.StandardRate || 0);
+        TxtRateOvertime.Text = String(rate.OvertimeRate || 0);
+        TxtRateCostUse.Text  = String(rate.CostPerUse || 0);
     }
 
     /* Add, or update the one picked -- the fields are the editor for both. */
     BtnRateAdd_Click() {
-        const from = parseMoment(this.TxtRateFrom.Text, "00:00:00");
+        const from = parseMoment(TxtRateFrom.Text, "00:00:00");
         if (from === "") {
             Message.Error("A rate period needs a date.");
             return;
@@ -65,27 +65,27 @@ export class RatesForm extends Form {
         /* An empty To is open-ended, as Project writes the last period
          * (its last date, 2049-12-31). It used to be `from` itself -- a period
          * of no length that no work ever fell in, so the rate never applied. */
-        const to = parseMoment(this.TxtRateTo.Text, "23:59:00") || "2049-12-31T23:59:00";
+        const to = parseMoment(TxtRateTo.Text, "23:59:00") || "2049-12-31T23:59:00";
         if (to <= from) {
             Message.Error("A period must end after it starts.");
             return;
         }
-        const standard = resourceNumber(this.TxtRateStandard.Text);
-        const overtime = resourceNumber(this.TxtRateOvertime.Text);
-        const cost = resourceNumber(this.TxtRateCostUse.Text);
+        const standard = resourceNumber(TxtRateStandard.Text);
+        const overtime = resourceNumber(TxtRateOvertime.Text);
+        const cost = resourceNumber(TxtRateCostUse.Text);
         if (isNaN(standard) || isNaN(overtime) || isNaN(cost) ||
             standard < 0 || overtime < 0 || cost < 0) {
             Message.Error("The rates must be numbers.");
             return;
         }
 
-        const was = this.RatesList.Index >= 0 ? this.rows[this.RatesList.Index] : null;
+        const was = RatesList.Index >= 0 ? this.rows[RatesList.Index] : null;
         let rate;
         try {
             rate = new MspRate({
                 RatesFrom:          from,
                 RatesTo:            to,
-                RateTable:          Math.max(this.CmbRateTable.Index, 0),
+                RateTable:          Math.max(CmbRateTable.Index, 0),
                 StandardRate:       standard,
                 StandardRateFormat: was ? was.StandardRateFormat : 2,
                 OvertimeRate:       overtime,
@@ -97,14 +97,14 @@ export class RatesForm extends Form {
             return;
         }
 
-        if (was) this.rows[this.RatesList.Index] = rate;
+        if (was) this.rows[RatesList.Index] = rate;
         else     this.rows.push(rate);
         this.fill();
     }
 
     BtnRateDel_Click() {
-        if (this.RatesList.Index < 0) return;
-        this.rows.splice(this.RatesList.Index, 1);
+        if (RatesList.Index < 0) return;
+        this.rows.splice(RatesList.Index, 1);
         this.fill();
     }
 

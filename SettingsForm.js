@@ -48,7 +48,7 @@ export class SettingsForm extends Form {
                     const size = Probe.Image(path);
                     if (!size || !(size.Width > 0) || !(size.Height > 0))
                         throw new Error(Locale.Text("that file is not an image"));
-                    this.TxtLogo.Text = path;
+                    TxtLogo.Text = path;
                 } catch (e) {
                     Message.Error("Cannot use {0} as a logo: {1}", path, e.message);
                 }
@@ -56,13 +56,13 @@ export class SettingsForm extends Form {
     }
 
     BtnSave_Click() {
-        Settings.Set("bintana-project.folder", trim(this.TxtFolder.Text));
-        Settings.Set("bintana-project.timescale", this.CmbScale.Index);
-        Settings.Set("bintana-project.unit", UNIT_KEYS[this.CmbUnit.Index] || "");
-        Settings.Set("bintana-project.autorecalc", this.ChkAutorecalc.Active);
-        Settings.Set("bintana-project.newmanual", this.ChkNewManual.Active);
-        Settings.Set("bintana-project.autosave", this.ChkAutosave.Active);
-        Settings.Set(REPORT_LOGO_KEY, trim(this.TxtLogo.Text));
+        Settings.Set("bintana-project.folder", trim(TxtFolder.Text));
+        Settings.Set("bintana-project.timescale", CmbScale.Index);
+        Settings.Set("bintana-project.unit", UNIT_KEYS[CmbUnit.Index] || "");
+        Settings.Set("bintana-project.autorecalc", ChkAutorecalc.Active);
+        Settings.Set("bintana-project.newmanual", ChkNewManual.Active);
+        Settings.Set("bintana-project.autosave", ChkAutosave.Active);
+        Settings.Set(REPORT_LOGO_KEY, trim(TxtLogo.Text));
         if (this.onSaved) this.onSaved();
         this.Close();
     }

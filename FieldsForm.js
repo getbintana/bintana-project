@@ -31,30 +31,30 @@ export class FieldsForm extends Form {
      * the flag a fill would answer as if the user had clicked. */
     fill(keepID) {
         this.filling = true;
-        this.FieldList.Clear();
+        FieldList.Clear();
         this.rows = this.project.FieldDefs.slice();
         for (const def of this.rows)
-            this.FieldList.Add([fieldLabel(def), def.FieldID,
+            FieldList.Add([fieldLabel(def), def.FieldID,
                                 def.ValueList && def.ValueList.length ? "✓" : "",
                                 this.actions.shown(def.FieldID) ? "✓" : ""]);
 
         let at = this.rows.findIndex((d) => d.FieldID === keepID);
         if (at < 0 && keepID === undefined) at = this.rows.length ? 0 : -1;
-        this.FieldList.Index = at;
+        FieldList.Index = at;
         this.filling = false;
         this.FieldList_Select();
     }
 
     FieldList_Select() {
-        const field = this.FieldList.Index >= 0
-                    ? this.rows[this.FieldList.Index] : null;
+        const field = FieldList.Index >= 0
+                    ? this.rows[FieldList.Index] : null;
         this.selected = field;
-        this.BtnFieldEdit.Enabled = !!field;
-        this.BtnFieldDel.Enabled  = !!field;
-        this.ChkShown.Enabled     = !!field;
+        BtnFieldEdit.Enabled = !!field;
+        BtnFieldDel.Enabled  = !!field;
+        ChkShown.Enabled     = !!field;
 
         this.filling = true;
-        this.ChkShown.Active = field ? this.actions.shown(field.FieldID) : false;
+        ChkShown.Active = field ? this.actions.shown(field.FieldID) : false;
         this.filling = false;
     }
 
@@ -63,7 +63,7 @@ export class FieldsForm extends Form {
     ChkShown_Click() {
         if (this.filling || !this.selected) return;
         const fieldID = this.selected.FieldID;
-        this.actions.show(fieldID, this.ChkShown.Active);
+        this.actions.show(fieldID, ChkShown.Active);
         this.fill(fieldID);
     }
 

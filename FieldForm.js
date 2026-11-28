@@ -61,7 +61,7 @@ export class FieldForm extends Form {
          * an assignment, and the handler would answer a fill as a click. */
         dlg.filling = true;
         dlg.ChkList.Active = dlg.entries.length > 0;
-        dlg.ListBox.Visible = dlg.ChkList.Active;
+        dlg.PnlList.Visible = dlg.ChkList.Active;
         dlg.filling = false;
         dlg.fill();
 
@@ -71,53 +71,53 @@ export class FieldForm extends Form {
     }
 
     fill() {
-        this.FieldValues.Clear();
+        FieldValues.Clear();
         for (const entry of this.entries)
-            this.FieldValues.Add([entry.Value, entry.Description]);
-        this.BtnValDel.Enabled = false;
+            FieldValues.Add([entry.Value, entry.Description]);
+        BtnValDel.Enabled = false;
     }
 
     /* The picked row is the editor's: its two say what the boxes say. */
     FieldValues_Select() {
-        const entry = this.FieldValues.Index >= 0
-                    ? this.entries[this.FieldValues.Index] : null;
-        this.BtnValDel.Enabled = !!entry;
+        const entry = FieldValues.Index >= 0
+                    ? this.entries[FieldValues.Index] : null;
+        BtnValDel.Enabled = !!entry;
         if (!entry) return;
-        this.TxtValValue.Text       = entry.Value;
-        this.TxtValDescription.Text = entry.Description;
+        TxtValValue.Text       = entry.Value;
+        TxtValDescription.Text = entry.Description;
     }
 
     ChkList_Click() {
         if (this.filling) return;
-        this.ListBox.Visible = this.ChkList.Active;
+        PnlList.Visible = ChkList.Active;
     }
 
     /* Add, or update the one picked -- the boxes are the editor for both. */
     BtnValAdd_Click() {
-        const value = this.TxtValValue.Text;
+        const value = TxtValValue.Text;
         if (value.trim() === "") {
             Message.Error("A list value cannot be empty.");
             return;
         }
-        const was = this.FieldValues.Index >= 0
-                  ? this.entries[this.FieldValues.Index] : null;
+        const was = FieldValues.Index >= 0
+                  ? this.entries[FieldValues.Index] : null;
         const entry = { ID: was ? was.ID : 0,
                         Value: value,
-                        Description: this.TxtValDescription.Text };
-        if (was) this.entries[this.FieldValues.Index] = entry;
+                        Description: TxtValDescription.Text };
+        if (was) this.entries[FieldValues.Index] = entry;
         else     this.entries.push(entry);
         this.fill();
     }
 
     BtnValDel_Click() {
-        const at = this.FieldValues.Index;
+        const at = FieldValues.Index;
         if (at < 0) return;
         this.entries.splice(at, 1);
         this.fill();
     }
 
     BtnOk_Click() {
-        const fieldID = this.TxtFieldID.Text.trim();
+        const fieldID = TxtFieldID.Text.trim();
         if (!/^\d+$/.test(fieldID)) {
             Message.Error("The field's ID must be a number.");
             return;
@@ -128,9 +128,9 @@ export class FieldForm extends Form {
         }
 
         const values = { FieldID:   fieldID,
-                         FieldName: this.TxtFieldName.Text.trim(),
-                         Alias:     this.TxtFieldAlias.Text.trim(),
-                         ValueList: this.ChkList.Active ? this.entries : [] };
+                         FieldName: TxtFieldName.Text.trim(),
+                         Alias:     TxtFieldAlias.Text.trim(),
+                         ValueList: ChkList.Active ? this.entries : [] };
         try {
             new MspFieldDef({ FieldID: values.FieldID,
                               FieldName: values.FieldName,

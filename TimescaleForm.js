@@ -82,7 +82,7 @@ export class TimescaleForm extends Form {
     /* What can be chosen: a tier's label and count only for a unit of its
      * own, and the bottom tier only when there are two. */
     enable() {
-        const two = this.CmbTiers.Index === 1;
+        const two = CmbTiers.Index === 1;
         for (const tier of TIERS) {
             const on   = tier.key === "top" || two;
             const unit = TIMESCALE_UNITS[this[`Cmb${tier.ctl}Unit`].Index] || "auto";
@@ -95,7 +95,7 @@ export class TimescaleForm extends Form {
 
     /* What the fields say, over the format the chart had. */
     values() {
-        const fmt = { ...this.before, tiers: this.CmbTiers.Index === 0 ? 1 : 2 };
+        const fmt = { ...this.before, tiers: CmbTiers.Index === 0 ? 1 : 2 };
         for (const tier of TIERS) {
             const unit = TIMESCALE_UNITS[this[`Cmb${tier.ctl}Unit`].Index] || "auto";
             fmt[`${tier.key}Unit`]  = unit;

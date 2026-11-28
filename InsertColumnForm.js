@@ -23,7 +23,7 @@ export class InsertColumnForm extends Form {
     }
 
     BtnOk_Click() {
-        const choice = this.choices[this.CmbColumn.Index];
+        const choice = this.choices[CmbColumn.Index];
         this.Close();
         if (choice && this.onPicked) this.onPicked(choice.id);
     }

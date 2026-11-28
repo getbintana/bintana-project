@@ -36,12 +36,12 @@ export class ResourcesForm extends Form {
     /* The resources with the cost of their assignments added up. UID 0 is
      * Project's "Unassigned": nobody edits or assigns it, so it is not listed. */
     fill() {
-        this.Resources.Clear();
+        Resources.Clear();
         this.rows = [];
         for (const resource of this.project.Resources) {
             if (resource.IsNull || resource.UID === 0) continue;
             this.rows.push(resource);
-            this.Resources.Add([
+            Resources.Add([
                 resource.Name,
                 String(resource.MaxUnits),
                 String(resourcePeak(this.project, resource)),
@@ -49,7 +49,7 @@ export class ResourcesForm extends Form {
                 Locale.Number(resourceCost(this.project, resource), 2),
             ]);
         }
-        this.LblResEmpty.Visible = this.rows.length === 0;
+        LblResEmpty.Visible = this.rows.length === 0;
         this.selectedUID = null;
         this.Resources_Select();
     }
@@ -57,44 +57,44 @@ export class ResourcesForm extends Form {
     pick(uid) {
         const at = this.rows.findIndex((r) => r.UID === uid);
         if (at < 0) return;
-        this.Resources.Select(at);
+        Resources.Select(at);
         this.Resources_Select();
     }
 
     /* A resource picked: the editor shows it, so Apply updates it. With none
      * the fields are those of a new one, and Apply adds. */
     Resources_Select() {
-        const resource = this.Resources.Index >= 0
-                       ? this.rows[this.Resources.Index] : null;
+        const resource = Resources.Index >= 0
+                       ? this.rows[Resources.Index] : null;
         this.selectedUID        = resource ? resource.UID : null;
-        this.TxtResName.Text    = resource ? resource.Name : "";
-        this.CmbResType.Index   = resource ? (resource.Type || 0) : 1;
-        this.TxtResMax.Text     = resource ? String(resource.MaxUnits) : "1";
-        this.TxtResRate.Text    = resource ? String(resource.StandardRate) : "";
-        this.TxtResCostUse.Text = resource ? String(resource.CostPerUse) : "0";
-        this.BtnResDel.Enabled   = !!resource;
-        this.BtnResRates.Enabled = !!resource;
+        TxtResName.Text    = resource ? resource.Name : "";
+        CmbResType.Index   = resource ? (resource.Type || 0) : 1;
+        TxtResMax.Text     = resource ? String(resource.MaxUnits) : "1";
+        TxtResRate.Text    = resource ? String(resource.StandardRate) : "";
+        TxtResCostUse.Text = resource ? String(resource.CostPerUse) : "0";
+        BtnResDel.Enabled   = !!resource;
+        BtnResRates.Enabled = !!resource;
         const atCal = resource
                     ? this.calChoices.indexOf(resourceBaseCalendar(this.project, resource))
                     : 0;
-        this.CmbResCalendar.Index = atCal >= 0 ? atCal : 0;
+        CmbResCalendar.Index = atCal >= 0 ? atCal : 0;
     }
 
     BtnResNew_Click() {
-        this.Resources.DeselectAll();
+        Resources.DeselectAll();
         this.Resources_Select();
-        this.TxtResName.SetFocus();
+        TxtResName.SetFocus();
     }
 
     BtnResApply_Click() {
         const values = {
-            Name:          this.TxtResName.Text,
-            Type:          Math.max(this.CmbResType.Index, 0),
-            MaxUnits:      resourceNumber(this.TxtResMax.Text),
-            StandardRate:  resourceNumber(this.TxtResRate.Text),
-            CostPerUse:    resourceNumber(this.TxtResCostUse.Text),
-            CalendarUID:   this.calChoices[this.CmbResCalendar.Index] !== undefined
-                         ? this.calChoices[this.CmbResCalendar.Index] : -1,
+            Name:          TxtResName.Text,
+            Type:          Math.max(CmbResType.Index, 0),
+            MaxUnits:      resourceNumber(TxtResMax.Text),
+            StandardRate:  resourceNumber(TxtResRate.Text),
+            CostPerUse:    resourceNumber(TxtResCostUse.Text),
+            CalendarUID:   this.calChoices[CmbResCalendar.Index] !== undefined
+                         ? this.calChoices[CmbResCalendar.Index] : -1,
         };
         if (values.Name === "" || isNaN(values.MaxUnits) ||
             isNaN(values.StandardRate) || isNaN(values.CostPerUse)) {

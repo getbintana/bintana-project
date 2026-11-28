@@ -46,12 +46,12 @@ export class NewProjectForm extends Form {
      * is greyed, and a question answered twice is a question that can disagree
      * with itself. */
     values() {
-        const name   = trim(this.TxtName.Text);
-        const folder = trim(this.TxtFolder.Text);
-        const file   = trim(this.TxtFile.Text);
-        const start  = trim(this.TxtStart.Text);
+        const name   = trim(TxtName.Text);
+        const folder = trim(TxtFolder.Text);
+        const file   = trim(TxtFile.Text);
+        const start  = trim(TxtStart.Text);
         if (!name || !folder || !file || BAD_FILE.test(file)) return null;
-        return { Name: name, Title: trim(this.TxtTitle.Text),
+        return { Name: name, Title: trim(TxtTitle.Text),
                  Start: start, Folder: folder, File: file };
     }
 
@@ -63,28 +63,28 @@ export class NewProjectForm extends Form {
         /* Reachable while the form is still being built -- the `.form` fills the
          * fields in order and a handler can arrive with a later one still unset,
          * so this reads what it needs and gives up rather than throwing. */
-        if (!this.TxtName || !this.TxtFolder || !this.TxtFile ||
-            !this.TxtStart || !this.LblHint || !this.BtnCreate) return;
+        if (!TxtName || !TxtFolder || !TxtFile ||
+            !TxtStart || !LblHint || !BtnCreate) return;
 
         const v = this.values();
         if (!v) {
-            this.LblHint.Text = "";
-            this.BtnCreate.Enabled = false;
+            LblHint.Text = "";
+            BtnCreate.Enabled = false;
             return;
         }
 
         const path = File.Join(v.Folder, v.File);
         if (!File.IsDir(v.Folder)) {
-            this.LblHint.Text = Locale.Text("That folder does not exist.");
+            LblHint.Text = Locale.Text("That folder does not exist.");
         } else if (File.Exists(path)) {
-            this.LblHint.Text = Locale.Text("There is already a file there.");
+            LblHint.Text = Locale.Text("There is already a file there.");
         } else if (v.Start && !planStartable(v.Start)) {
-            this.LblHint.Text = Locale.Text("{0} is not a date this plan can use.",
+            LblHint.Text = Locale.Text("{0} is not a date this plan can use.",
                                             v.Start);
         } else {
-            this.LblHint.Text = path;
+            LblHint.Text = path;
         }
-        this.BtnCreate.Enabled = this.LblHint.Text === path;
+        BtnCreate.Enabled = LblHint.Text === path;
     }
 
     accept() {
@@ -124,7 +124,7 @@ export class NewProjectForm extends Form {
         /* The chooser, not the answer: whichever folder comes back stays in the
          * field and stays editable, and the hint re-reads it. */
         Dialog.SelectFolder(Locale.Text("Folder"), (dir) => {
-            this.TxtFolder.Text = dir;
+            TxtFolder.Text = dir;
             this.updateHint();
         });
     }

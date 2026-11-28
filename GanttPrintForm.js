@@ -48,68 +48,68 @@ export class GanttPrintForm extends PrintForm {
     get keyFallback() { return REPORT_KEY; }
 
     showOwn(o) {
-        this.SpnWide.Value       = o.wide;
-        this.ChkRepeat.Active    = !!o.repeat;
-        this.ChkTall.Active      = o.tall > 0;
-        this.SpnTall.Value       = Math.max(1, o.tall);
-        this.SpnTable.Value      = o.table;
-        this.ChkPhases.Active    = !!o.phases;
-        this.ChkPack.Active      = !!o.pack;
-        this.CmbOutput.Index     = o.mural ? 1 : 0;
-        this.SpnOverlap.Value    = Math.round(o.overlap / MM_POINT);
-        this.ChkGuide.Active     = !!o.guide;
-        this.ChkLegend.Active    = !!o.legend;
-        this.ChkAllLabels.Active = o.allLabels !== false;
-        this.SpnLabelScale.Value = o.labelScale;
-        this.DateFrom.Value      = o.from;
-        this.DateTo.Value        = o.to;
+        SpnWide.Value       = o.wide;
+        ChkRepeat.Active    = !!o.repeat;
+        ChkTall.Active      = o.tall > 0;
+        SpnTall.Value       = Math.max(1, o.tall);
+        SpnTable.Value      = o.table;
+        ChkPhases.Active    = !!o.phases;
+        ChkPack.Active      = !!o.pack;
+        CmbOutput.Index     = o.mural ? 1 : 0;
+        SpnOverlap.Value    = Math.round(o.overlap / MM_POINT);
+        ChkGuide.Active     = !!o.guide;
+        ChkLegend.Active    = !!o.legend;
+        ChkAllLabels.Active = o.allLabels !== false;
+        SpnLabelScale.Value = o.labelScale;
+        DateFrom.Value      = o.from;
+        DateTo.Value        = o.to;
     }
 
     ownOptions() {
         return {
-            wide:       Number(this.SpnWide.Value || 1),
-            repeat:     this.ChkRepeat.Active,
-            tall:       this.ChkTall.Active ? Number(this.SpnTall.Value || 1) : 0,
-            table:      Number(this.SpnTable.Value || 65),
-            phases:     this.ChkPhases.Active,
-            pack:       this.ChkPack.Active,
-            mural:      this.CmbOutput.Index === 1,
-            overlap:    Math.round(Number(this.SpnOverlap.Value || 0) * MM_POINT),
-            guide:      this.ChkGuide.Active,
-            legend:     this.ChkLegend.Active,
-            allLabels:  this.ChkAllLabels.Active,
-            labelScale: Number(this.SpnLabelScale.Value || 100),
-            from:       this.DateFrom.Value || "",
-            to:         this.DateTo.Value || "",
+            wide:       Number(SpnWide.Value || 1),
+            repeat:     ChkRepeat.Active,
+            tall:       ChkTall.Active ? Number(SpnTall.Value || 1) : 0,
+            table:      Number(SpnTable.Value || 65),
+            phases:     ChkPhases.Active,
+            pack:       ChkPack.Active,
+            mural:      CmbOutput.Index === 1,
+            overlap:    Math.round(Number(SpnOverlap.Value || 0) * MM_POINT),
+            guide:      ChkGuide.Active,
+            legend:     ChkLegend.Active,
+            allLabels:  ChkAllLabels.Active,
+            labelScale: Number(SpnLabelScale.Value || 100),
+            from:       DateFrom.Value || "",
+            to:         DateTo.Value || "",
         };
     }
 
     render(o) {
-        this.SpnTall.Enabled = this.ChkTall.Active;
+        SpnTall.Enabled = ChkTall.Active;
         /* A mural is one picture: there is no sheet of its own for a phase to
          * start, nor a table to repeat -- and only a mural has an overlap and
          * a guide to assemble it by. What does not apply to the way out chosen
          * is not shown at all, rather than greyed: two or three dead controls
          * in sight, whichever was chosen, read as a dialog that is broken. */
         const mural = o.mural;
-        this.ChkRepeat.Visible  = !mural;
-        this.ChkPhases.Visible  = !mural;
-        this.ChkPack.Visible    = !mural;
-        this.ChkPack.Enabled    = this.ChkPhases.Active;
-        this.OverlapRow.Visible = mural;
-        this.ChkGuide.Visible   = mural;
+        ChkRepeat.Visible  = !mural;
+        ChkPhases.Visible  = !mural;
+        ChkPack.Visible    = !mural;
+        ChkPack.Enabled    = ChkPhases.Active;
+        OverlapRow.Visible = mural;
+        ChkGuide.Visible   = mural;
 
         this.layout = ganttPrint(this.project, this.path, o, this.chart);
         this.sheet  = Math.max(1, Math.min(this.layout.pages, this.sheet));
-        this.Sheet.Redraw();
+        Sheet.Redraw();
     }
 
-    view()      { return this.Sheet; }
+    view()      { return Sheet; }
     pageNow()   { return this.sheet; }
     pageCount() { return this.layout ? this.layout.pages : 1; }
     turn(n) {
         this.sheet = Math.max(1, Math.min(this.pageCount(), n));
-        this.Sheet.Redraw();
+        Sheet.Redraw();
         this.showPage();
     }
 
@@ -141,8 +141,8 @@ export class GanttPrintForm extends PrintForm {
     /* Back to the plan's own span: the pickers emptied, which only code can do. */
     BtnWholePlan_Click() {
         this.ready = false;
-        this.DateFrom.Value = "";
-        this.DateTo.Value   = "";
+        DateFrom.Value = "";
+        DateTo.Value   = "";
         this.ready = true;
         this.rebuild();
     }
@@ -160,7 +160,7 @@ export class GanttPrintForm extends PrintForm {
 
     BtnPrint_Click() {
         const o = this.options();
-        Printer.Send(this.Sheet, { Pages: this.layout.pages, Paper: o.paper,
+        Printer.Send(Sheet, { Pages: this.layout.pages, Paper: o.paper,
                                    Orientation: o.orientation }, (job) => this.sent(job));
     }
 }

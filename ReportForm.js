@@ -41,26 +41,26 @@ export class ReportForm extends PrintForm {
     /* The notes flow in the table's page footer, or its header; the type size
      * is the table's. */
     showOwn(o) {
-        this.TxtNotes.Text       = o.notes || "";
-        this.CmbNotesWhere.Index = o.notesWhere === "header" ? 1 : 0;
-        this.SpnFontScale.Value  = o.fontScale;
+        TxtNotes.Text       = o.notes || "";
+        CmbNotesWhere.Index = o.notesWhere === "header" ? 1 : 0;
+        SpnFontScale.Value  = o.fontScale;
     }
 
     ownOptions() {
         return {
-            notes:      this.TxtNotes.Text.trim(),
-            notesWhere: this.CmbNotesWhere.Index === 1 ? "header" : "footer",
-            fontScale:  Number(this.SpnFontScale.Value || 100),
+            notes:      TxtNotes.Text.trim(),
+            notesWhere: CmbNotesWhere.Index === 1 ? "header" : "footer",
+            fontScale:  Number(SpnFontScale.Value || 100),
         };
     }
 
-    render(o) { fillReport(this.Preview, planReport(this.project, this.path, o)); }
+    render(o) { fillReport(Preview, planReport(this.project, this.path, o)); }
 
-    view()      { return this.Preview; }
-    pageNow()   { return this.Preview.Page; }
-    pageCount() { return this.Preview.PageCount; }
+    view()      { return Preview; }
+    pageNow()   { return Preview.Page; }
+    pageCount() { return Preview.PageCount; }
     turn(n) {
-        this.Preview.Page = n;
+        Preview.Page = n;
         this.showPage();
     }
 
@@ -72,7 +72,7 @@ export class ReportForm extends PrintForm {
     CmbNotesWhere_Select() { this.rebuild(); }
     SpnFontScale_Change()  { this.rebuild(); }
 
-    savePdf(path) { this.Preview.SavePdf(path); }
+    savePdf(path) { Preview.SavePdf(path); }
 
-    BtnPrint_Click() { this.Preview.Send({}, (job) => this.sent(job)); }
+    BtnPrint_Click() { Preview.Send({}, (job) => this.sent(job)); }
 }

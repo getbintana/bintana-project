@@ -95,16 +95,16 @@ export class FormatForm extends Form {
          * and this dialog does not ask for it, so it must not reset it. */
         return ganttFormat({
             ...this.current,
-            theme:    GANTT_THEME_IDS[this.CmbTheme.Index],
-            size:     this.CmbSize.Index,
-            datesTime: this.ChkDatesTime.Active,
-            critical: this.ChkCritical.Active,
-            progress: this.ChkProgress.Active,
-            links:    this.ChkLinks.Active,
-            today:    this.ChkToday.Active,
-            rows:     this.ChkRows.Active,
-            grid:     this.ChkGrid.Active,
-            idle:     this.ChkIdle.Active,
+            theme:    GANTT_THEME_IDS[CmbTheme.Index],
+            size:     CmbSize.Index,
+            datesTime: ChkDatesTime.Active,
+            critical: ChkCritical.Active,
+            progress: ChkProgress.Active,
+            links:    ChkLinks.Active,
+            today:    ChkToday.Active,
+            rows:     ChkRows.Active,
+            grid:     ChkGrid.Active,
+            idle:     ChkIdle.Active,
             ...labels,
             ...colors,
         });
@@ -115,8 +115,8 @@ export class FormatForm extends Form {
     CmbTheme_Select() {
         /* The combo selects while the form is still being built, before the
          * controls after it exist. */
-        if (!this.CmbTheme || !this.CustomColors) return;
-        this.CustomColors.Visible = GANTT_THEME_IDS[this.CmbTheme.Index] === "custom";
+        if (!CmbTheme || !CustomColors) return;
+        CustomColors.Visible = GANTT_THEME_IDS[CmbTheme.Index] === "custom";
     }
 
     BtnSave_Click() {

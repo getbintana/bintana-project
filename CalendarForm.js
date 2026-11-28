@@ -47,39 +47,39 @@ export class CalendarForm extends Form {
     }
 
     fillExc() {
-        this.Exc.Clear();
+        Exc.Clear();
         for (const ex of this.excRows) {
             const period = ex.TimePeriod;
-            this.Exc.Add([
+            Exc.Add([
                 shortDate(period ? period.FromDate : ""),
                 shortDate(period ? period.ToDate : ""),
                 ex.Name || "",
                 ex.DayWorking ? Locale.Text("Working") : Locale.Text("Holiday"),
             ]);
         }
-        this.BtnExcDel.Enabled = false;
+        BtnExcDel.Enabled = false;
     }
 
     Exc_Select() {
-        const ex = this.Exc.Index >= 0 ? this.excRows[this.Exc.Index] : null;
-        this.BtnExcDel.Enabled = !!ex;
+        const ex = Exc.Index >= 0 ? this.excRows[Exc.Index] : null;
+        BtnExcDel.Enabled = !!ex;
         if (!ex) return;
 
         const period = ex.TimePeriod;
-        this.TxtExcFrom.Text    = shortDate(period ? period.FromDate : "");
-        this.TxtExcTo.Text      = shortDate(period ? period.ToDate : "");
-        this.TxtExcName.Text    = ex.Name || "";
-        this.ChkExcWorking.Active = !!ex.DayWorking;
+        TxtExcFrom.Text    = shortDate(period ? period.FromDate : "");
+        TxtExcTo.Text      = shortDate(period ? period.ToDate : "");
+        TxtExcName.Text    = ex.Name || "";
+        ChkExcWorking.Active = !!ex.DayWorking;
     }
 
     /* Add, or update the one picked -- the fields are the editor for both. */
     BtnExcAdd_Click() {
-        const from = parseMoment(this.TxtExcFrom.Text, "00:00:00");
+        const from = parseMoment(TxtExcFrom.Text, "00:00:00");
         if (from === "") {
             Message.Error("An exception needs a date.");
             return;
         }
-        const to = parseMoment(this.TxtExcTo.Text, "23:59:00") ||
+        const to = parseMoment(TxtExcTo.Text, "23:59:00") ||
                    from.slice(0, 10) + "T23:59:00";
         if (to < from) {
             Message.Error("A period must end after it starts.");
@@ -92,7 +92,7 @@ export class CalendarForm extends Form {
          * is worked are what is typed. Rebuilt from the fields alone, renaming a
          * "every Monday for ten weeks" turned it into a plain range of days. A
          * new one is the daily range (type 1) the fields describe. */
-        const was = this.Exc.Index >= 0 ? this.excRows[this.Exc.Index] : null;
+        const was = Exc.Index >= 0 ? this.excRows[Exc.Index] : null;
         const kept = was ? {
             Type: was.Type, EnteredByOccurrences: was.EnteredByOccurrences,
             Occurrences: was.Occurrences, Period: was.Period,
@@ -106,8 +106,8 @@ export class CalendarForm extends Form {
         try {
             const fields = {
                 TimePeriod: new MspTimePeriod({ FromDate: from, ToDate: to }),
-                Name:       this.TxtExcName.Text,
-                DayWorking: this.ChkExcWorking.Active,
+                Name:       TxtExcName.Text,
+                DayWorking: ChkExcWorking.Active,
             };
             for (const name in kept) fields[name] = kept[name];
             ex = new MspException(fields);
@@ -123,7 +123,7 @@ export class CalendarForm extends Form {
             else ex.WorkingTimes = this.firstWorkingTimes();
         }
 
-        if (this.Exc.Index >= 0) this.excRows[this.Exc.Index] = ex;
+        if (Exc.Index >= 0) this.excRows[Exc.Index] = ex;
         else this.excRows.push(ex);
         this.fillExc();
     }
@@ -138,8 +138,8 @@ export class CalendarForm extends Form {
     }
 
     BtnExcDel_Click() {
-        if (this.Exc.Index < 0) return;
-        this.excRows.splice(this.Exc.Index, 1);
+        if (Exc.Index < 0) return;
+        this.excRows.splice(Exc.Index, 1);
         this.fillExc();
     }
 
@@ -165,7 +165,7 @@ export class CalendarForm extends Form {
         this.saved = true;
         this.Close();
         if (this.onSaved)
-            this.onSaved({ Name: this.TxtName.Text, WeekDays: week,
+            this.onSaved({ Name: TxtName.Text, WeekDays: week,
                            Exceptions: this.excRows });
     }
 

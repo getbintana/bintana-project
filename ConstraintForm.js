@@ -28,11 +28,11 @@ export class ConstraintForm extends Form {
 
     /* Only a type that pins or bounds a date has one to type: `ASAP` and
      * `ALAP` take none, and everything from `Must start on` up does. */
-    CmbType_Select() { this.TxtDate.Enabled = this.CmbType.Index > 1; }
+    CmbType_Select() { TxtDate.Enabled = CmbType.Index > 1; }
 
     BtnOk_Click() {
-        const type = Math.max(this.CmbType.Index, 0);
-        const text = type > 1 ? this.TxtDate.Text : "";
+        const type = Math.max(CmbType.Index, 0);
+        const text = type > 1 ? TxtDate.Text : "";
         const problem = this.clean ? this.clean(type, text) : "";
 
         if (problem) {

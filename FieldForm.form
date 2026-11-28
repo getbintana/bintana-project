@@ -87,7 +87,7 @@
     },
     {
       "type": "Panel",
-      "name": "ListBox",
+      "name": "PnlList",
       "properties": {
         "Arrangement": "Vertical",
         "Height": 12,

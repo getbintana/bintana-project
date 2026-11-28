@@ -122,15 +122,15 @@ export class MainForm extends Form {
          * selection (indent, outdent, the summary over them). A runtime
          * older than the tree's MultiSelect refuses it, and the list is then
          * the one-row list it was. */
-        try { this.Tasks.MultiSelect = true; } catch (e) { /* one row at a time */ }
+        try { Tasks.MultiSelect = true; } catch (e) { /* one row at a time */ }
         /* **A heading dragged elsewhere**, as in Project; a runtime without
          * it leaves the heading's menu to move them. */
-        try { this.Tasks.Reorderable = true; } catch (e) { /* the menu moves them */ }
+        try { Tasks.Reorderable = true; } catch (e) { /* the menu moves them */ }
         this.startFoldWatch();
         this.MnuProps.Value = true;
-        this.ToolProps.Active = true;
+        ToolProps.Active = true;
         this.MnuTasks.Value = this.MnuChart.Value = true;
-        this.ToolTasks.Active = this.ToolChart.Active = true;
+        ToolTasks.Active = ToolChart.Active = true;
         try {
             if (Application.Arguments.indexOf("check-corpus") >= 0) {
                 this.checkCorpus();
@@ -213,7 +213,7 @@ export class MainForm extends Form {
              * would write to the config directory. What is offered instead is the
              * way in -- New, Open and the recents -- and the sample is one click
              * away, beside the rest of the doors. */
-            this.Pages.Current = PAGE_WELCOME;
+            Pages.Current = PAGE_WELCOME;
             this.documentCommands(false);
         }
         this.startAutosave();
@@ -222,7 +222,7 @@ export class MainForm extends Form {
     /* The workspace, which is where the window goes back to as soon as there is
      * a document to show. Nothing returns to the welcome page, because nothing
      * closes a project. */
-    showWork() { this.Pages.Current = PAGE_WORK; }
+    showWork() { Pages.Current = PAGE_WORK; }
 
     /* **The menu bar is on the window, not on the workspace page**, so with no
      * plan open Edit and Project are still there -- and a command that found no
@@ -250,7 +250,7 @@ export class MainForm extends Form {
                            this.ActProjOptions, this.ActCalendar, this.ActResources, this.ActFields, this.ActFormat, this.ActTimescale,
                            this.ActStats])
             act.Enabled = on;
-        this.SldZoom.Enabled = on;
+        SldZoom.Enabled = on;
     }
 
     /* What the last run left. The folder is read where the dialog opens and
@@ -275,7 +275,7 @@ export class MainForm extends Form {
          * back at the next window would be a switch that does not switch. */
         const entry  = Settings.Get("bintana-project.entrybar", false);
         this.MnuEntry.Value   = entry;
-        this.EntryBar.Visible = entry;
+        EntryBar.Visible = entry;
         this.projectSummary = Settings.Get("bintana-project.projectsummary", false);
         this.MnuSummaryTask.Value = this.projectSummary;
         /* **The properties panel: closed until asked for**, and then the way
@@ -293,8 +293,8 @@ export class MainForm extends Form {
             this.edit.auto = Settings.Get("bintana-project.autorecalc", true);
             this.edit.newManual = Settings.Get("bintana-project.newmanual", false);
         }
-        if (this.CmbScale.Index !== scale) {
-            this.CmbScale.Index = scale;
+        if (CmbScale.Index !== scale) {
+            CmbScale.Index = scale;
             this.CmbScale_Select();
         }
         this.showRecent(Settings.Get("bintana-project.recent", []));
@@ -322,11 +322,11 @@ export class MainForm extends Form {
         this.MnuRecent.Enabled = recent.length > 0;
 
         const empty = recent.length === 0;
-        this.WelcomeRecent.Items    = empty
+        WelcomeRecent.Items    = empty
             ? [Locale.Text("(none yet)")]
             : recent.map((p) => `${File.Name(p)}  —  ${File.Directory(p)}`);
-        this.LblWelcomeRecent.Visible = !empty;
-        this.WelcomeRecent.Enabled    = !empty;
+        LblWelcomeRecent.Visible = !empty;
+        WelcomeRecent.Enabled    = !empty;
     }
 
     openRecent(i) {
@@ -341,20 +341,20 @@ export class MainForm extends Form {
      * the plan that is already chosen is not a change, and GTK rightly does not
      * report one -- so the same row twice would do nothing the second time. */
     WelcomeRecent_Select() {
-        const index = this.WelcomeRecent.Index;
-        this.WelcomeRecent.Index = -1;
+        const index = WelcomeRecent.Index;
+        WelcomeRecent.Index = -1;
         if (index >= 0) this.openRecent(index);
     }
 
     /* The View menu's tick, and the Help menu's one line. */
-    MnuLog_Click(on) { this.Log.Visible = on; }
+    MnuLog_Click(on) { Log.Visible = on; }
 
     /* **The entry bar can go**, and stays gone: Project 2013 on hide it by
      * default, and a reader who puts it away should not have it back at the
      * next window -- so the choice is remembered with the columns and the
      * timescale. */
     MnuEntry_Click(on) {
-        this.EntryBar.Visible = on;
+        EntryBar.Visible = on;
         if (this.settingsReady) Settings.Set("bintana-project.entrybar", on);
     }
 
@@ -376,33 +376,33 @@ export class MainForm extends Form {
      * raises `Click`, which is why the guard. The divider is remembered, so the
      * panel comes back the width it left with. */
     MnuProps_Click(on) { this.showProps(on); }
-    ToolProps_Click()  { if (this.ToolProps) this.showProps(this.ToolProps.Active); }
+    ToolProps_Click()  { if (ToolProps) this.showProps(ToolProps.Active); }
 
     /* The list and the chart: either can go, but never both -- a plan with
      * neither is an empty window. The one that would be the last is put back
      * where it was, so the switch the user pressed simply does not move. */
     MnuTasks_Click(on) { this.showPlanPart("Tasks", on); }
     MnuChart_Click(on) { this.showPlanPart("ChartCol", on); }
-    ToolTasks_Click()  { if (this.ToolTasks) this.showPlanPart("Tasks", this.ToolTasks.Active); }
-    ToolChart_Click()  { if (this.ToolChart) this.showPlanPart("ChartCol", this.ToolChart.Active); }
+    ToolTasks_Click()  { if (ToolTasks) this.showPlanPart("Tasks", ToolTasks.Active); }
+    ToolChart_Click()  { if (ToolChart) this.showPlanPart("ChartCol", ToolChart.Active); }
 
     showPlanPart(name, on) {
         const part  = this[name];
         const other = this[name === "Tasks" ? "ChartCol" : "Tasks"];
         const menu  = name === "Tasks" ? this.MnuTasks : this.MnuChart;
-        const tool  = name === "Tasks" ? this.ToolTasks : this.ToolChart;
+        const tool  = name === "Tasks" ? ToolTasks : ToolChart;
         const sync  = (v) => {
             menu.Value = v;
             if (tool.Active !== v) tool.Active = v;
         };
         if (part.Visible === on) return;
         if (!on && !other.Visible) { sync(true); return; }
-        if (!on) this.planPosition = this.PlanSplit.Position;
+        if (!on) this.planPosition = PlanSplit.Position;
         part.Visible = on;
         sync(on);
         Timer.After(0, () => {
             if (on && other.Visible && this.planPosition > 0)
-                this.PlanSplit.Position = this.planPosition;
+                PlanSplit.Position = this.planPosition;
             this.syncGanttSize();
             this.redrawChart();
         });
@@ -410,13 +410,13 @@ export class MainForm extends Form {
 
     showProps(on) {
         if (this.settingsReady) Settings.Set("bintana-project.props", on);
-        if (this.PropsCol.Visible === on) return;
-        if (!on) this.propsPosition = this.BodySplit.Position;
-        this.PropsCol.Visible = on;
+        if (PropsCol.Visible === on) return;
+        if (!on) this.propsPosition = BodySplit.Position;
+        PropsCol.Visible = on;
         this.MnuProps.Value = on;
-        if (this.ToolProps.Active !== on) this.ToolProps.Active = on;
+        if (ToolProps.Active !== on) ToolProps.Active = on;
         Timer.After(0, () => {
-            if (on && this.propsPosition > 0) this.BodySplit.Position = this.propsPosition;
+            if (on && this.propsPosition > 0) BodySplit.Position = this.propsPosition;
             this.syncGanttSize();
             this.redrawChart();
         });
@@ -671,14 +671,14 @@ export class MainForm extends Form {
          */
         const shape = cols.join(",") + "|" + rows.map((r) =>
             `${r.key}<${r.parent || ""}${r.task.Summary ? "+" : ""}`).join(",");
-        if (shape === this.tableShape && rows.every((r) => this.Tasks.Exists(r.key))) {
+        if (shape === this.tableShape && rows.every((r) => Tasks.Exists(r.key))) {
             for (const r of rows) {
-                const now = this.cells(r.task), was = this.Tasks.Row(r.key) || [];
+                const now = this.cells(r.task), was = Tasks.Row(r.key) || [];
                 for (let c = 0; c < now.length; c++)
-                    if (was[c] !== now[c]) this.Tasks.SetCell(r.key, c, now[c]);
+                    if (was[c] !== now[c]) Tasks.SetCell(r.key, c, now[c]);
                 const uri = r.task.HyperlinkAddress || "";
                 if (linkAt >= 0 && this.rowUri[r.key] !== uri) {
-                    this.Tasks.SetUri(r.key, linkAt, uri);
+                    Tasks.SetUri(r.key, linkAt, uri);
                     this.rowUri[r.key] = uri;
                 }
             }
@@ -698,10 +698,10 @@ export class MainForm extends Form {
             Locale.Text("{0} with attributes", s.withAttrs),
             Locale.Plural("{0} link", "{0} links", s.links),
         ];
-        this.LblStatus.Text = counts.join(", ") +
+        LblStatus.Text = counts.join(", ") +
             (problems ? " -- " + Locale.Text("{0} not modelled (see log)", problems) : "");
 
-        this.Log.Clear();
+        Log.Clear();
         this.log(`Opened ${File.Name(this.path)}: ${s.tasks} tasks, ` +
                  `${s.milestones} milestones, ${s.links} dependencies.`);
         for (const p of this.holder.problems) this.log(`not modelled: ${p}`);
@@ -722,12 +722,12 @@ export class MainForm extends Form {
         else
             this.cell = null;
 
-        if (keep !== undefined && keep !== null && this.Tasks.Exists(String(keep))) {
-            this.Tasks.Key = String(keep);
+        if (keep !== undefined && keep !== null && Tasks.Exists(String(keep))) {
+            Tasks.Key = String(keep);
             this.Tasks_Select();
         } else {
             this.cell = null;
-            this.Tasks.CurrentCell = null;
+            Tasks.CurrentCell = null;
             this.showEntry();
             this.showTask(null);
         }
@@ -747,8 +747,8 @@ export class MainForm extends Form {
      * layout moves it.
      */
     rebuildRows(rows, cols, linkAt) {
-        const at = this.Tasks.ScrollY;
-        this.Tasks.Clear();
+        const at = Tasks.ScrollY;
+        Tasks.Clear();
         this.rowUri = {};
 
         /* **The cells a summary does not edit**: what Project derives from its
@@ -764,20 +764,20 @@ export class MainForm extends Form {
         for (const r of rows) {
             const options = { Key: r.key };
             if (r.parent) options.Parent = r.parent;
-            this.Tasks.Add(this.cells(r.task), options);
+            Tasks.Add(this.cells(r.task), options);
             if (linkAt >= 0) {
                 this.rowUri[r.key] = r.task.HyperlinkAddress || "";
-                this.Tasks.SetUri(r.key, linkAt, this.rowUri[r.key]);
+                Tasks.SetUri(r.key, linkAt, this.rowUri[r.key]);
             }
             if (r.task.Summary)
                 for (const i of shut)
-                    this.Tasks.SetEditable(r.key, i, false);
+                    Tasks.SetEditable(r.key, i, false);
         }
 
         /* Clamped to what the new plan can show: a filter that leaves three
          * rows has nothing to scroll to, and where it lands is the end of it. */
-        this.Tasks.ScrollY = Math.min(at, Math.max(this.Tasks.ScrollMaxY, 0));
-        this.holdScroll(this.Tasks.ScrollY);
+        Tasks.ScrollY = Math.min(at, Math.max(Tasks.ScrollMaxY, 0));
+        this.holdScroll(Tasks.ScrollY);
     }
 
     /* The scroll a rebuild keeps, for as long as the new rows take to be laid
@@ -818,19 +818,19 @@ export class MainForm extends Form {
 
     /* The status filter: one choice, and it composes with the name's. */
     CmbStatus_Select() {
-        if (!this.CmbStatus) return;     // the event fires while the form is built
-        this.status = this.CmbStatus.Index;
+        if (!CmbStatus) return;     // the event fires while the form is built
+        this.status = CmbStatus.Index;
         this.fill(this.selectedUID);
     }
 
     /* One keystroke, one rebuilt table; the magnifier in the field clears. */
     TxtFilter_Change() {
-        this.filter = this.TxtFilter.Text;
+        this.filter = TxtFilter.Text;
         this.fill(this.selectedUID);
     }
 
     TxtFilter_IconClick() {
-        this.TxtFilter.Text = "";
+        TxtFilter.Text = "";
         this.TxtFilter_Change();
     }
 
@@ -867,10 +867,10 @@ export class MainForm extends Form {
         }
         case "wbs":        return task.WBS;
         case "priority":   return String(task.Priority);
-        case "constraint": return this.CmbConstraint.Items[task.ConstraintType || 0] || "";
+        case "constraint": return CmbConstraint.Items[task.ConstraintType || 0] || "";
         case "deadline":   return shortDate(task.Deadline);
         case "calendar":   return this.calendarName(task.CalendarUID);
-        case "type":       return this.CmbTaskType.Items[taskKind(project, task)] || "";
+        case "type":       return CmbTaskType.Items[taskKind(project, task)] || "";
         case "notes":      return task.Notes;
         case "link":       return task.Hyperlink || task.HyperlinkAddress || "";
         }
@@ -954,7 +954,7 @@ export class MainForm extends Form {
             specs.push({ Text: fieldLabel(this.columnField(id)),
                          Width: 90, Alignment: "Right", Editor: "Text" });
         }
-        this.Tasks.Columns = specs;
+        Tasks.Columns = specs;
     }
 
     calendarName(uid) {
@@ -1101,8 +1101,8 @@ export class MainForm extends Form {
 
         const res = resourceNames(project);
         this.resChoices = res.choices;
-        this.CmbAssignRes.Items = res.items;
-        this.CmbAssignRes.Index = res.items.length ? 0 : -1;
+        CmbAssignRes.Items = res.items;
+        CmbAssignRes.Index = res.items.length ? 0 : -1;
 
         /* The calendars a task may name, with the plan's own in
          * front. **The plan's own is chosen in the project dialog** -- it is a
@@ -1110,7 +1110,7 @@ export class MainForm extends Form {
          * that took space to say something the menu already says. */
         const work = workCalendarNames(project);
         this.workCalChoices = work.choices;
-        this.CmbTaskCalendar.Items = work.items;
+        CmbTaskCalendar.Items = work.items;
     }
 
     /* The project's data -- the document's metadata, the scheduling settings
@@ -1267,10 +1267,10 @@ export class MainForm extends Form {
 
     /* The assignments of the selected task, with the cost each one adds. */
     fillAssignments(task) {
-        this.Assignments.Clear();
+        Assignments.Clear();
         this.assignRows = [];
-        this.BtnAssignDel.Enabled   = false;
-        this.BtnAssignApply.Enabled = false;
+        BtnAssignDel.Enabled   = false;
+        BtnAssignApply.Enabled = false;
         if (!task) return;
 
         const project = this.holder.project;
@@ -1278,7 +1278,7 @@ export class MainForm extends Form {
             if (assignment.TaskUID !== task.UID) continue;
             const resource = resourceOf(project, assignment.ResourceUID);
             this.assignRows.push(assignment);
-            this.Assignments.Add([
+            Assignments.Add([
                 resource ? resource.Name
                          : assignment.ResourceUID > 0
                            ? `UID ${assignment.ResourceUID}`
@@ -1300,19 +1300,19 @@ export class MainForm extends Form {
      * budget belongs to an assignment and not to the task, so this is the only
      * place that can answer whether it can be written at all. */
     selectedAssignment() {
-        return this.Assignments.Index >= 0
-             ? this.assignRows[this.Assignments.Index] || null : null;
+        return Assignments.Index >= 0
+             ? this.assignRows[Assignments.Index] || null : null;
     }
 
     Assignments_Select() {
         const assignment = this.selectedAssignment();
-        this.BtnAssignDel.Enabled = !!assignment;
-        this.BtnAssignApply.Enabled = !!assignment;
+        BtnAssignDel.Enabled = !!assignment;
+        BtnAssignApply.Enabled = !!assignment;
         if (!assignment) return;
         const at = this.resChoices.indexOf(assignment.ResourceUID);
-        if (at >= 0) this.CmbAssignRes.Index = at;
-        this.TxtAssignUnits.Text = String(assignment.Units);
-        this.TxtAssignBudget.Text = Locale.Number(assignment.BudgetCost || 0, 2);
+        if (at >= 0) CmbAssignRes.Index = at;
+        TxtAssignUnits.Text = String(assignment.Units);
+        TxtAssignBudget.Text = Locale.Number(assignment.BudgetCost || 0, 2);
     }
 
     /* **The budget, as its own button** rather than a field Apply, because an
@@ -1324,7 +1324,7 @@ export class MainForm extends Form {
         const assignment = this.selectedAssignment();
         if (!assignment) return;
 
-        const budget = resourceNumber(this.TxtAssignBudget.Text);
+        const budget = resourceNumber(TxtAssignBudget.Text);
         if (isNaN(budget) || budget < 0) {
             Message.Error("The budget must be a number, or nothing.");
             return;
@@ -1336,13 +1336,13 @@ export class MainForm extends Form {
     BtnAssignAdd_Click() {
         const task = this.selectedTask();
         if (!task) return;
-        const at = this.CmbAssignRes.Index;
+        const at = CmbAssignRes.Index;
         const resourceUID = at >= 0 ? this.resChoices[at] : null;
         if (resourceUID === null || resourceUID === undefined) {
             Message.Warning("Add a resource first.");
             return;
         }
-        const units = resourceNumber(this.TxtAssignUnits.Text);
+        const units = resourceNumber(TxtAssignUnits.Text);
         if (isNaN(units) || units <= 0) {
             Message.Error("Units must be a positive number.");
             return;
@@ -1366,7 +1366,7 @@ export class MainForm extends Form {
     /* Every selected task's UID, in the plan's order -- the one the reader
      * is on when there is only that one. */
     selectedUIDs() {
-        const keys = this.Tasks.SelectedKeys || [];
+        const keys = Tasks.SelectedKeys || [];
         const uids = keys.filter((k) => this.byUID[k]).map(Number);
         return uids.length ? uids
              : (this.selectedUID === null ? [] : [this.selectedUID]);
@@ -1376,7 +1376,7 @@ export class MainForm extends Form {
      * one they were on. */
     reselect(uids) {
         const keys = uids.map(String).filter((k) => this.byUID[k]);
-        if (keys.length > 1) this.Tasks.SelectedKeys = keys;
+        if (keys.length > 1) Tasks.SelectedKeys = keys;
     }
 
     /* The panel is a view of the selected record, not a copy: it is written
@@ -1384,7 +1384,7 @@ export class MainForm extends Form {
     showTask(task) {
         const has = task !== null && task !== undefined;
 
-        this.LblTask.Text = has ? task.Name : Locale.Text("No task selected");
+        LblTask.Text = has ? task.Name : Locale.Text("No task selected");
         /* The fields -- values and the summary locks -- are filled by the same
          * function the dialog uses; what is the panel's own is below. */
         fillTaskForm(this, task, this.holder.project);
@@ -1397,14 +1397,14 @@ export class MainForm extends Form {
                            this.ActPct0, this.ActPct25, this.ActPct50,
                            this.ActPct75, this.ActPct100, this.ActScrollToTask])
             act.Enabled = has;
-        for (const w of [this.BtnApply, this.TxtNotes,
-                         this.TxtLinkText, this.TxtLinkAddress, this.TxtLinkSub,
-                         this.CmbPred, this.CmbType, this.SpinLag,
-                         this.BtnLinkAdd])
+        for (const w of [BtnApply, TxtNotes,
+                         TxtLinkText, TxtLinkAddress, TxtLinkSub,
+                         CmbPred, CmbType, SpinLag,
+                         BtnLinkAdd])
             w.Enabled = has;
 
-        for (const w of [this.CmbAssignRes, this.TxtAssignUnits,
-                         this.TxtAssignBudget, this.BtnAssignAdd])
+        for (const w of [CmbAssignRes, TxtAssignUnits,
+                         TxtAssignBudget, BtnAssignAdd])
             w.Enabled = has;
 
         this.fillLinks(has ? task : null);
@@ -1428,10 +1428,10 @@ export class MainForm extends Form {
      * holds the records the strings came from, and `predChoices` the UIDs the
      * combo offers, both parallel to their control by index. */
     fillLinks(task) {
-        this.Links.Clear();
+        Links.Clear();
         this.linkRows = [];
         this.predChoices = [null];   // the combo's placeholder
-        this.BtnLinkDel.Enabled = false;
+        BtnLinkDel.Enabled = false;
 
         if (task) {
             for (const link of task.Links) {
@@ -1439,7 +1439,7 @@ export class MainForm extends Form {
                  * filter hides is still that task. */
                 const pred = this.edit.task(link.PredecessorUID);
                 this.linkRows.push(link);
-                this.Links.Add([
+                Links.Add([
                     pred ? pred.Name : `UID ${link.PredecessorUID}`,
                     linkName(linkKind(link)),
                     String(linkLagMinutes(this.holder.project, link)),
@@ -1454,15 +1454,15 @@ export class MainForm extends Form {
                 this.predChoices.push(other.UID);
                 items.push(`${other.ID}  ${other.Name}`);
             }
-            this.CmbPred.Items = items;
-            this.CmbPred.Index = 0;
+            CmbPred.Items = items;
+            CmbPred.Index = 0;
         }
     }
 
     /* The row moved: mark the same task in the chart. The two views share
      * identity and never geometry. */
     Tasks_Select() {
-        const key = this.Tasks.Key;
+        const key = Tasks.Key;
         this.selectedUID = key === "" ? null : Number(key);
         /* **The cell follows the row**: moving the selection down the list --
          * an arrow, a click, the restore after a command -- keeps the column,
@@ -1473,7 +1473,7 @@ export class MainForm extends Form {
             this.placeCell();
         } else if (this.selectedUID === null) {
             this.cell = null;
-            this.Tasks.CurrentCell = null;
+            Tasks.CurrentCell = null;
         }
         this.showEntry();
         this.showTask(this.selectedTask());
@@ -1485,7 +1485,7 @@ export class MainForm extends Form {
      * is no cell, and neither is a row the table does not hold. */
     placeCell() {
         const at = this.cell ? this.entryColumn(this.cell.id) : -1;
-        this.Tasks.CurrentCell = at < 0 || !this.byUID || !this.byUID[this.cell.key]
+        Tasks.CurrentCell = at < 0 || !this.byUID || !this.byUID[this.cell.key]
             ? null
             : { Row: this.cell.key, Column: at };
     }
@@ -1509,11 +1509,11 @@ export class MainForm extends Form {
      * and the address is the row's key, which a rebuild cannot move. */
     moveCell(where) {
         const cell = this.cell;
-        if (!cell || !this.holder || !this.Tasks) return;
+        if (!cell || !this.holder || !Tasks) return;
 
         const rows  = this.chartRows();
         const keys  = rows.map((t) => String(t.UID));
-        const cols  = this.Tasks.Columns.length;
+        const cols  = Tasks.Columns.length;
         let   rowAt = keys.indexOf(cell.key);
         let   colAt = this.entryColumn(cell.id);
         if (rowAt < 0 || colAt < 0 || cols <= 0) return;
@@ -1529,12 +1529,12 @@ export class MainForm extends Form {
 
         /* Assigning moves the frame, selects the row and says so; the bar
          * follows through `Tasks_CellChange`. */
-        this.Tasks.CurrentCell = { Row: keys[rowAt], Column: colAt };
+        Tasks.CurrentCell = { Row: keys[rowAt], Column: colAt };
     }
 
     /* Ctrl+F: the filter field takes the keyboard. */
     ActFilter_Execute() {
-        this.TxtFilter.SetFocus();
+        TxtFilter.SetFocus();
     }
 
     /* **A double click on a row -- or Enter -- where the cell is not a field
@@ -1549,20 +1549,20 @@ export class MainForm extends Form {
 
     /* --- the chart's pointer ------------------------------------------- */
 
-    ganttWidth()  { const b = this.Gantt.Bounds(); return b.Width  || this.Gantt.Width; }
-    ganttHeight() { const b = this.Gantt.Bounds(); return b.Height || this.Gantt.Height; }
+    ganttWidth()  { const b = Gantt.Bounds(); return b.Width  || Gantt.Width; }
+    ganttHeight() { const b = Gantt.Bounds(); return b.Height || Gantt.Height; }
 
     /* How tall a row is, how tall the heading is, and how far down the list
      * is: the table's own numbers, read every time rather than cached. A row
      * added in this turn has no height yet, so the first frames after opening
      * a plan fall back and the next one has the real value. */
     rowHeight() {
-        const h = this.Tasks ? this.Tasks.RowHeight : 0;
+        const h = Tasks ? Tasks.RowHeight : 0;
         return h > 0 ? h : ROW_H;
     }
 
     headHeight() {
-        const h = this.Tasks ? this.Tasks.HeaderHeight : 0;
+        const h = Tasks ? Tasks.HeaderHeight : 0;
         return h > 0 ? h : HEADER;
     }
 
@@ -1596,7 +1596,7 @@ export class MainForm extends Form {
      */
     chartRows() {
         const all = this.holder ? this.visibleTasks(this.holder.project) : [];
-        if (!this.Tasks) return all;
+        if (!Tasks) return all;
 
         /* A branch is a task the next row is deeper than -- the shape `fill`
          * gives the tree, and not the `Summary` flag, which a file can carry
@@ -1633,8 +1633,8 @@ export class MainForm extends Form {
      * rows is the safer one -- `Expanded` refuses a key that is not there. */
     branchOpen(task) {
         const key = String(task.UID);
-        if (!this.Tasks.Exists(key)) return true;
-        return this.Tasks.Expanded(key);
+        if (!Tasks.Exists(key)) return true;
+        return Tasks.Expanded(key);
     }
 
     /* The chart is drawn in the list's coordinates: row `i` at
@@ -1730,7 +1730,7 @@ export class MainForm extends Form {
     setCursor(name) {
         if (name === this.cursorName) return;
         this.cursorName = name;
-        this.Gantt.Cursor = name;
+        Gantt.Cursor = name;
     }
 
     /* **What the pointer says it can do here**, before anything is pressed: a
@@ -1762,7 +1762,7 @@ export class MainForm extends Form {
     showTip(text) {
         if (text === this.tipText) return;
         this.tipText = text;
-        this.Gantt.Tooltip = text;
+        Gantt.Tooltip = text;
     }
 
     /* The words for a point of the chart, or "" where there is nothing. Unlike
@@ -1857,8 +1857,8 @@ export class MainForm extends Form {
     Gantt_MouseDown(x, y, button, ctrl, shift) {
         const hit = this.ganttHit(x, y);
         if (hit && button === 3) {
-            if (this.Tasks.Exists(String(hit.task.UID))) {
-                this.Tasks.Key = String(hit.task.UID);
+            if (Tasks.Exists(String(hit.task.UID))) {
+                Tasks.Key = String(hit.task.UID);
                 this.Tasks_Select();
             }
             return;
@@ -1901,7 +1901,7 @@ export class MainForm extends Form {
                 /* The keyboard goes to the chart, away from wherever it was --
                  * the panel's name field, usually -- or Delete would be typed
                  * there. The chart has to be `Focusable` for this to land. */
-                this.Gantt.SetFocus();
+                Gantt.SetFocus();
                 this.redrawChart();
                 return;
             }
@@ -1935,8 +1935,8 @@ export class MainForm extends Form {
                       start, finish };
 
         /* The chart selects too, so the panel follows the bar. */
-        if (this.Tasks.Exists(String(hit.task.UID))) {
-            this.Tasks.Key = String(hit.task.UID);
+        if (Tasks.Exists(String(hit.task.UID))) {
+            Tasks.Key = String(hit.task.UID);
             this.Tasks_Select();
         }
         this.redrawChart();
@@ -2139,7 +2139,7 @@ export class MainForm extends Form {
     }
 
     log(line) {
-        this.Log.Append(line + "\n");
+        Log.Append(line + "\n");
     }
 
     /* Every frame is drawn from the data; there is nothing to keep. */
@@ -2158,8 +2158,8 @@ export class MainForm extends Form {
      */
     Header_Draw(p, width, height) {
         const headH = this.headHeight();
-        if (this.Header.Height !== headH) {
-            this.Header.Height = headH;
+        if (Header.Height !== headH) {
+            Header.Height = headH;
             return;   /* the box has no height for these marks yet */
         }
         /* **The ruler is as wide as the chart and travels with it.** With a
@@ -2179,15 +2179,15 @@ export class MainForm extends Form {
     /* The width the marks are laid out over -- the chart's, when it is wider
      * than the strip -- and how far across the chart is scrolled. */
     rulerFrame(width) {
-        const full  = Math.max(width, this.Gantt ? this.ganttWidth() : 0);
-        const shift = this.GanttScroll ? this.GanttScroll.ScrollX : 0;
+        const full  = Math.max(width, Gantt ? this.ganttWidth() : 0);
+        const shift = GanttScroll ? GanttScroll.ScrollX : 0;
         return { full, shift: Math.min(Math.max(shift, 0), Math.max(full - width, 0)) };
     }
 
     /* The chart scrolled sideways: the strip above it is a separate control, so
      * it has to be told to follow. (Vertical moves are the list's, above.) */
     GanttScroll_Scroll(x, y) {
-        if (this.Header) this.Header.Redraw();
+        if (Header) Header.Redraw();
     }
 
     Gantt_Draw(p, width, height) {
@@ -2215,7 +2215,7 @@ export class MainForm extends Form {
     startFoldWatch() {
         if (this.foldTimer) this.foldTimer.Stop();
         this.foldTimer = Timer.Every(FOLD_POLL_MS, () => {
-            if (!this.Gantt || this.drawnRows === null) return;
+            if (!Gantt || this.drawnRows === null) return;
             if (rowsKey(this.chartRows()) !== this.drawnRows) this.redrawChart();
         });
     }
@@ -2232,8 +2232,8 @@ export class MainForm extends Form {
          * were (`rebuildRows`). The assignment raises this again, with the
          * held number, and that one moves the chart. */
         if (this.scrollHeld !== null && this.scrollHeld !== undefined && y !== this.scrollHeld) {
-            this.Tasks.ScrollY = this.scrollHeld;
-            if (this.Tasks.ScrollY !== y) return;
+            Tasks.ScrollY = this.scrollHeld;
+            if (Tasks.ScrollY !== y) return;
         }
         this.ganttY = y;
         this.redrawChart();
@@ -2243,8 +2243,8 @@ export class MainForm extends Form {
      * here that scrolls down: a notch moves three rows. The answer is false on
      * purpose, so the scroller around the chart still gets the other half. */
     Gantt_MouseWheel(dx, dy) {
-        if (!dy || !this.Tasks) return false;
-        this.Tasks.ScrollY = this.Tasks.ScrollY + Math.round(dy) * 3 * this.rowHeight();
+        if (!dy || !Tasks) return false;
+        Tasks.ScrollY = Tasks.ScrollY + Math.round(dy) * 3 * this.rowHeight();
         return false;
     }
 
@@ -2271,7 +2271,7 @@ export class MainForm extends Form {
      * it.
      */
     syncGanttSize() {
-        if (!this.Gantt || !this.Tasks) return;   // the form is still being built
+        if (!Gantt || !Tasks) return;   // the form is still being built
         const range = this.chartRange();
 
         /* **The chart is not sized, it is floored.** `Width` and `Height` on a
@@ -2296,7 +2296,7 @@ export class MainForm extends Form {
             const days = (range.to - range.from) / DAY_MS;
             wanted = Math.round(PAD + days * this.dayW + 8);
         }
-        this.Gantt.MinWidth = wanted;
+        Gantt.MinWidth = wanted;
 
         /* **One number for a heading, and the chart's is the list's.** The strip
          * is floored to the height the table's own heading has, and then read
@@ -2314,8 +2314,8 @@ export class MainForm extends Form {
          * own -- and those are the same number, so the first row on either side
          * of the divider is on one line whatever the theme does. */
         const headH = this.headHeight();
-        const strip = Math.round(this.Header ? this.Header.Bounds().Height : 0);
-        if (strip > headH) this.Tasks.HeaderMinHeight = strip;
+        const strip = Math.round(Header ? Header.Bounds().Height : 0);
+        if (strip > headH) Tasks.HeaderMinHeight = strip;
 
         /* **The chart is floored to one row, not to the pane.** Flooring it to
          * the scroller's own height fed the window's minimum back into itself:
@@ -2323,7 +2323,7 @@ export class MainForm extends Form {
          * a plan from the welcome page grew the window by the heading's height.
          * The chart expands to fill the pane anyway, so it takes whatever there
          * is, and the log's strip comes out of it rather than out of the window. */
-        this.Gantt.MinHeight = this.rowHeight();
+        Gantt.MinHeight = this.rowHeight();
 
         this.syncZoom();
         this.redrawChart();
@@ -2333,8 +2333,8 @@ export class MainForm extends Form {
      * together: a scroll that moves the rows has to move the marks that label
      * them, and a resize that changes the range has to redraw both. */
     redrawChart() {
-        if (this.Header) this.Header.Redraw();
-        if (this.Gantt) this.Gantt.Redraw();
+        if (Header) Header.Redraw();
+        if (Gantt) Gantt.Redraw();
     }
 
     /* The first real rectangle: `Form_Open` is reliably too early for one, and
@@ -2358,7 +2358,7 @@ export class MainForm extends Form {
      * wherever they want it and nothing moves it back.
      */
     placePanels() {
-        const body = this.Body.Bounds().Width;
+        const body = Body.Bounds().Width;
         if (!(body > 0) || this.panelsPlaced) return;
         this.panelsPlaced = true;
 
@@ -2367,8 +2367,8 @@ export class MainForm extends Form {
          * children yet, and the paned's own minimums are still the ones it had
          * a frame ago. A divider put now is a divider the paned puts back. */
         Timer.After(0, () => {
-            const wide = this.Body.Bounds().Width;
-            this.BodySplit.Position = Math.max(MIN_PLAN_W, wide - PANEL_W);
+            const wide = Body.Bounds().Width;
+            BodySplit.Position = Math.max(MIN_PLAN_W, wide - PANEL_W);
         });
     }
 
@@ -2410,13 +2410,13 @@ export class MainForm extends Form {
      * a list in it. The flag is around the `Save`, which runs the same `Draw`
      * synchronously -- so the pane on screen is not the thing being written. */
     saveChart(path, pdf) {
-        const width  = Math.max(Math.round(this.Gantt.Width), GUTTER + 64);
+        const width  = Math.max(Math.round(Gantt.Width), GUTTER + 64);
         const height = this.fileHeight();
         const was    = this.chartFile;
         this.chartFile = true;
         try {
-            if (pdf) this.Gantt.SavePdf(path, width, height);
-            else this.Gantt.Save(path, width, height);
+            if (pdf) Gantt.SavePdf(path, width, height);
+            else Gantt.Save(path, width, height);
         } finally {
             this.chartFile = was;
             this.redrawChart();
@@ -2427,7 +2427,7 @@ export class MainForm extends Form {
     /* Auto fits the view; the rest set a day width and let the scroller show
      * what does not fit. */
     CmbScale_Select() {
-        const combo = this.CmbScale;
+        const combo = CmbScale;
         if (!combo) return;        // the event fires while the form is built
         /* "Custom" is what the zoom slider leaves: the width it set stays. */
         if (combo.Index >= SCALES.length) return;
@@ -2455,7 +2455,7 @@ export class MainForm extends Form {
 
     Tasks_KeyPress(key, ctrl, shift, alt) {
         if (this.rowKey(key, ctrl)) return true;
-        if (!this.holder || !this.Tasks) return false;
+        if (!this.holder || !Tasks) return false;
 
         /* **The grid's keys, as Project answers them in the sheet**: Enter
          * down, Tab right, Shift+Tab left, Insert a task above this one and
@@ -2558,7 +2558,7 @@ export class MainForm extends Form {
 
     /* --- the outline and the timescale ---------------------------------- */
 
-    ActExpandAll_Execute()   { this.Tasks.ExpandAll();   this.redrawChart(); }
+    ActExpandAll_Execute()   { Tasks.ExpandAll();   this.redrawChart(); }
     ActCollapseAll_Execute() { this.showLevel(1); }
     ActLevel1_Execute()      { this.showLevel(1); }
     ActLevel2_Execute()      { this.showLevel(2); }
@@ -2569,11 +2569,11 @@ export class MainForm extends Form {
      * chart follows by the same road a fold by hand does. */
     showLevel(level) {
         if (!this.holder) return;
-        this.Tasks.ExpandAll();
+        Tasks.ExpandAll();
         for (const task of this.holder.project.Tasks) {
             const key = String(task.UID);
-            if (task.IsNull || !task.Summary || !this.Tasks.Exists(key)) continue;
-            if (task.OutlineLevel >= level) this.Tasks.CollapseNode(key);
+            if (task.IsNull || !task.Summary || !Tasks.Exists(key)) continue;
+            if (task.OutlineLevel >= level) Tasks.CollapseNode(key);
         }
         this.redrawChart();
     }
@@ -2582,7 +2582,7 @@ export class MainForm extends Form {
     fitDayW() {
         const range = this.chartRange();
         if (!range) return null;
-        const view = this.GanttScroll ? this.GanttScroll.Bounds().Width : 0;
+        const view = GanttScroll ? GanttScroll.Bounds().Width : 0;
         const days = (range.to - range.from) / DAY_MS;
         return days > 0 && view > PAD + 8 ? (view - PAD - 8) / days : 10;
     }
@@ -2592,18 +2592,18 @@ export class MainForm extends Form {
      * step, the window -- and `zoomSync` keeps that from being heard as the
      * user moving it. */
     syncZoom() {
-        if (!this.SldZoom) return;
+        if (!SldZoom) return;
         const dayW = this.dayW || this.fitDayW();
         if (!dayW) return;
         const at = 100 * Math.log(dayW / ZOOM_MIN) / Math.log(ZOOM_MAX / ZOOM_MIN);
         this.zoomSync = true;
-        try { this.SldZoom.Value = Math.round(Math.min(Math.max(at, 0), 100)); }
+        try { SldZoom.Value = Math.round(Math.min(Math.max(at, 0), 100)); }
         finally { this.zoomSync = false; }
     }
 
     SldZoom_Change() {
         if (this.zoomSync || !this.holder) return;
-        this.setZoom(ZOOM_MIN * Math.pow(ZOOM_MAX / ZOOM_MIN, this.SldZoom.Value / 100));
+        this.setZoom(ZOOM_MIN * Math.pow(ZOOM_MAX / ZOOM_MIN, SldZoom.Value / 100));
     }
 
     /* A width of the user's own: the combo says so rather than keep a preset
@@ -2611,7 +2611,7 @@ export class MainForm extends Form {
     setZoom(dayW) {
         this.dayW = Math.min(Math.max(dayW, ZOOM_MIN), ZOOM_MAX);
         this.step = 0;
-        this.CmbScale.Index = SCALES.length;
+        CmbScale.Index = SCALES.length;
         this.syncGanttSize();
     }
 
@@ -2627,7 +2627,7 @@ export class MainForm extends Form {
     ActZoomOut_Execute() { this.zoom(1 / 1.5); }
 
     ActZoomFit_Execute() {
-        this.CmbScale.Index = 0;
+        CmbScale.Index = 0;
         this.CmbScale_Select();
     }
 
@@ -2644,14 +2644,14 @@ export class MainForm extends Form {
         const task = this.byUID && this.selectedUID !== null
                    ? this.byUID[String(this.selectedUID)] : null;
         const start = task ? whenMs(task.Start) : null;
-        if (start === null || !this.GanttScroll) return false;
+        if (start === null || !GanttScroll) return false;
         const g = ganttGeometry(this.chartRows(), this.ganttWidth(),
                                 this.ganttHeight(), this.step, this.planGeom());
         if (!g.range) return false;
-        const view = this.GanttScroll.Bounds().Width || 0;
+        const view = GanttScroll.Bounds().Width || 0;
         const margin = Math.min(Math.max(g.dayW, 16), 48, view / 3);
         const left = g.x(start) - (task.Milestone ? g.msR : 0) - margin;
-        this.GanttScroll.ScrollX = Math.max(0, Math.round(left));
+        GanttScroll.ScrollX = Math.max(0, Math.round(left));
         return true;
     }
 
@@ -2756,7 +2756,7 @@ export class MainForm extends Form {
                     return { values: { CalendarUID: calendar.UID } };
             return { refused: Locale.Text("{0} is not a calendar of the plan", text) };
         case "type": {
-            const at = this.CmbTaskType.Items.indexOf(text);
+            const at = CmbTaskType.Items.indexOf(text);
             if (at < 0)
                 return { refused: Locale.Text("{0} is not a task type", text) };
             return { values: { Type: at } };
@@ -3013,9 +3013,9 @@ export class MainForm extends Form {
         const at   = cell ? this.entryColumn(cell.id) : -1;
 
         if (!task || at < 0) {
-            this.LblEntry.Text    = "";
-            this.TxtEntry.Text    = "";
-            this.TxtEntry.Enabled = false;
+            LblEntry.Text    = "";
+            TxtEntry.Text    = "";
+            TxtEntry.Enabled = false;
             return;
         }
 
@@ -3024,17 +3024,17 @@ export class MainForm extends Form {
                       : column ? Locale.Text(column.Text)
                       : fieldLabel(this.columnField(cell.id));
 
-        this.LblEntry.Text    = heading;
-        this.TxtEntry.Text    = this.Tasks.Cell(cell.key, at);
-        this.TxtEntry.Enabled = !(task.Summary && SUMMARY_SHUT.indexOf(cell.id) >= 0);
+        LblEntry.Text    = heading;
+        TxtEntry.Text    = Tasks.Cell(cell.key, at);
+        TxtEntry.Enabled = !(task.Summary && SUMMARY_SHUT.indexOf(cell.id) >= 0);
     }
 
     /* Enter in the bar: the same parse and the same command as the cell, and
      * the bar comes back with what the cell says now. */
     TxtEntry_Activate() {
         const cell = this.cell;
-        if (!cell || !this.TxtEntry.Enabled) return false;
-        return this.applyCell(cell.key, this.entryColumn(cell.id), this.TxtEntry.Text);
+        if (!cell || !TxtEntry.Enabled) return false;
+        return this.applyCell(cell.key, this.entryColumn(cell.id), TxtEntry.Text);
     }
 
     /* Escape puts the cell's value back, as it does in a cell. */
@@ -3058,7 +3058,7 @@ export class MainForm extends Form {
         this.rememberCell(key, column);
 
         if (id === "calendar") return { Items: this.calendarItems() };
-        if (id === "type")     return { Items: this.CmbTaskType.Items };
+        if (id === "type")     return { Items: CmbTaskType.Items };
 
         if (id.indexOf(FIELD_COLUMN) === 0) {
             const def  = this.edit.fieldDef(id.slice(FIELD_COLUMN.length));
@@ -3094,7 +3094,7 @@ export class MainForm extends Form {
         const startTime = () => this.holder.project.DefaultStartTime || "08:00:00";
 
         ConstraintForm.open(
-            this.CmbConstraint.Items,
+            CmbConstraint.Items,
             task.ConstraintType > 0 ? task.ConstraintType : 0,
             shortDate(task.ConstraintDate),
             (type, text) => {
@@ -3152,8 +3152,8 @@ export class MainForm extends Form {
     PropsTabs_Switch(index) {
         /* The switcher announces its first page while the form is still being
          * built, before the bar below it exists; that page shows Apply anyway. */
-        if (!this.ApplyBar) return;
-        this.ApplyBar.Visible = index === 0 || index === 1;
+        if (!ApplyBar) return;
+        ApplyBar.Visible = index === 0 || index === 1;
     }
 
     ActAdd_Execute() {
@@ -3292,15 +3292,15 @@ export class MainForm extends Form {
     /* A link picked in the table: its values go into the fields, so Link
      * updates that predecessor instead of adding a second link to it. */
     Links_Select() {
-        const link = this.Links.Index >= 0 ? this.linkRows[this.Links.Index] : null;
-        this.BtnLinkDel.Enabled = !!link;
+        const link = Links.Index >= 0 ? this.linkRows[Links.Index] : null;
+        BtnLinkDel.Enabled = !!link;
         if (!link) return;
         const at = this.predChoices.indexOf(link.PredecessorUID);
         /* A predecessor the combo does not offer (a summary) leaves it on the
          * placeholder, not on the last row's, so Link cannot rewrite that one. */
-        this.CmbPred.Index = Math.max(at, 0);
-        this.CmbType.Index = LINK_INDEX[linkKind(link)];
-        this.SpinLag.Value = linkLagMinutes(this.holder.project, link);
+        CmbPred.Index = Math.max(at, 0);
+        CmbType.Index = LINK_INDEX[linkKind(link)];
+        SpinLag.Value = linkLagMinutes(this.holder.project, link);
     }
 
     /* Link adds or updates the chosen predecessor; Unlink takes the selected
@@ -3308,20 +3308,20 @@ export class MainForm extends Form {
     BtnLinkAdd_Click() {
         const task = this.selectedTask();
         if (!task) return;
-        const at = this.CmbPred.Index;
+        const at = CmbPred.Index;
         const predUID = at >= 0 ? this.predChoices[at] : null;
         if (predUID === null || predUID === undefined) {
             Message.Warning("Pick a predecessor first.");
             return;
         }
-        const type = this.CmbType.Index >= 0 ? LINK_ORDER[this.CmbType.Index] : 1;
+        const type = CmbType.Index >= 0 ? LINK_ORDER[CmbType.Index] : 1;
         const problem = this.edit.linkProblem(predUID, task.UID, type);
         if (problem) {
             Message.Error(Locale.Text(problem));
             return;
         }
-        if (this.putLink(task, predUID, this.CmbType.Index,
-                         Math.round(this.SpinLag.Value * 10)))   // tenths of a minute
+        if (this.putLink(task, predUID, CmbType.Index,
+                         Math.round(SpinLag.Value * 10)))   // tenths of a minute
             this.fill(task.UID);
     }
 
@@ -3347,7 +3347,7 @@ export class MainForm extends Form {
 
     BtnLinkDel_Click() {
         const task = this.selectedTask();
-        const link = this.Links.Index >= 0 ? this.linkRows[this.Links.Index] : null;
+        const link = Links.Index >= 0 ? this.linkRows[Links.Index] : null;
         if (!task || !link) return;
         const links = task.Links.filter((l) => l.PredecessorUID !== link.PredecessorUID);
         if (this.edit.setLinks(task.UID, links)) this.fill(task.UID);
@@ -5339,18 +5339,18 @@ export class MainForm extends Form {
             /* A bare stack, not a notebook: there is nothing to click between a
              * plan and no plan, and a strip of two tabs over an empty workspace
              * would be a tab strip with nothing in it. */
-            ok = eq("the pages are a bare stack", this.Pages.Strip, "None") && ok;
-            ok = eq("with two of them", this.Pages.Count, 2) && ok;
+            ok = eq("the pages are a bare stack", Pages.Strip, "None") && ok;
+            ok = eq("with two of them", Pages.Count, 2) && ok;
 
             /* **A start with nothing named leaves nothing open**, which is the
              * one thing the page exists to say. `edit` is the document: null is
              * what "no file" is here, and it is what every command on the
              * workspace asks before it touches anything. */
             this.settingsReady = true;
-            this.Pages.Current = PAGE_WELCOME;
+            Pages.Current = PAGE_WELCOME;
             this.documentCommands(false);
             ok = eq("no document is loaded", this.edit, null) && ok;
-            ok = eq("and the page is the welcome one", this.Pages.Current,
+            ok = eq("and the page is the welcome one", Pages.Current,
                     PAGE_WELCOME) && ok;
 
             /* **The menu bar is on the window, not on the workspace page**, so
@@ -5371,39 +5371,39 @@ export class MainForm extends Form {
             /* The list, empty and not: **one place decides whether there is
              * anything to open**, so the menu and the page cannot disagree. */
             this.showRecent([]);
-            ok = eq("an empty list says so", this.WelcomeRecent.Items[0],
+            ok = eq("an empty list says so", WelcomeRecent.Items[0],
                     Locale.Text("(none yet)")) && ok;
             ok = eq("the menu is out of reach", this.MnuRecent.Enabled, false) && ok;
-            ok = eq("and so is the page's", this.WelcomeRecent.Enabled, false) && ok;
-            ok = eq("with no heading over it", this.LblWelcomeRecent.Visible, false) && ok;
+            ok = eq("and so is the page's", WelcomeRecent.Enabled, false) && ok;
+            ok = eq("with no heading over it", LblWelcomeRecent.Visible, false) && ok;
 
             /* Two files, so the folder beside the name is what tells them apart
              * -- two plans called `plan.xml` are two plans. */
             const one = this.resolve(File.Join("tests", "corpus", "01-minimal.xml"));
             const two = this.resolve(File.Join("examples", "desarrollo-bintana.xml"));
             this.showRecent([one, two]);
-            ok = eq("both are listed", this.WelcomeRecent.Count, 2) && ok;
+            ok = eq("both are listed", WelcomeRecent.Count, 2) && ok;
             ok = eq("with the folder beside the name",
-                    this.WelcomeRecent.Items[0],
+                    WelcomeRecent.Items[0],
                     `${File.Name(one)}  —  ${File.Directory(one)}`) && ok;
-            ok = eq("and the heading is there", this.LblWelcomeRecent.Visible, true) && ok;
-            ok = eq("and the list can be chosen from", this.WelcomeRecent.Enabled,
+            ok = eq("and the heading is there", LblWelcomeRecent.Visible, true) && ok;
+            ok = eq("and the list can be chosen from", WelcomeRecent.Enabled,
                     true) && ok;
             ok = eq("parallel to the menu's", this.recentPaths.join(","),
                     `${one},${two}`) && ok;
 
             /* A row opens what it names, and the selection is dropped so the same
              * row can be opened twice. */
-            this.WelcomeRecent.Index = 1;
+            WelcomeRecent.Index = 1;
             this.WelcomeRecent_Select();
             ok = eq("a row opens the plan it names", this.path, two) && ok;
-            ok = eq("which brings the workspace up", this.Pages.Current,
+            ok = eq("which brings the workspace up", Pages.Current,
                     PAGE_WORK) && ok;
-            ok = eq("and takes the row back", this.WelcomeRecent.Index, -1) && ok;
+            ok = eq("and takes the row back", WelcomeRecent.Index, -1) && ok;
 
             /* And the workspace has nothing to hide now, so the panels were not
              * standing in for an empty screen -- and the door is open again. */
-            ok = eq("the window is on the workspace", this.Tasks.Count > 0, true) && ok;
+            ok = eq("the window is on the workspace", Tasks.Count > 0, true) && ok;
             ok = eq("and the commands that need a plan are back",
                     this.ActAdd.Enabled, true) && ok;
 
@@ -5542,15 +5542,15 @@ export class MainForm extends Form {
             this.settingsReady = false;   // a check writes nothing to Settings
             this.projectSummary = false;
             this.newProject(asked);
-            ok = eq("the workspace comes up", this.Pages.Current, PAGE_WORK) && ok;
+            ok = eq("the workspace comes up", Pages.Current, PAGE_WORK) && ok;
             ok = eq("on the file the dialog named", this.path,
                     File.Join(asked.Folder, asked.File)) && ok;
-            ok = eq("with an empty list", this.Tasks.Count, 0) && ok;
+            ok = eq("with an empty list", Tasks.Count, 0) && ok;
             ok = eq("and no timescale", this.chartRange(), null) && ok;
             ok = eq("so the ruler has no band to draw", this.drawsEmpty(),
                     false) && ok;
             this.MnuSummaryTask_Click(true);
-            ok = eq("and the summary task is one tick away", this.Tasks.Count, 1) && ok;
+            ok = eq("and the summary task is one tick away", Tasks.Count, 1) && ok;
             ok = eq("with no undo spent on a plan that had it", this.edit.dirty, false) && ok;
             this.projectSummary = true;
             if (File.Exists(made)) File.Delete(made);
@@ -5625,8 +5625,8 @@ export class MainForm extends Form {
             const level = (uid) => taskOf(this.holder.project, uid).OutlineLevel;
             const pick  = (uid) => {
                 const rows = this.visibleTasks(this.holder.project);
-                this.Tasks.DeselectAll();   // a pick is one row, as a plain click is
-                this.Tasks.Select(rows.findIndex((t) => t.UID === uid));
+                Tasks.DeselectAll();   // a pick is one row, as a plain click is
+                Tasks.Select(rows.findIndex((t) => t.UID === uid));
                 this.Tasks_Select();
             };
 
@@ -5666,9 +5666,9 @@ export class MainForm extends Form {
             /* Recalculate is the one that has no visible effect on a plan that
              * is already scheduled, so what it is asserted on is the log: it
              * says what it did either way. */
-            const said = this.Log.Text;
+            const said = Log.Text;
             this.ActRecalc.Execute();
-            ok = eq("recalcular dice que hizo", this.Log.Text !== said, true) && ok;
+            ok = eq("recalcular dice que hizo", Log.Text !== said, true) && ok;
 
             /* Set Baseline touches every task, and it is the road that gives the
              * variance something to compare against. */
@@ -5682,7 +5682,7 @@ export class MainForm extends Form {
                     taskOf(this.holder.project, 1).Baselines.length, 1) && ok;
 
             this.ActFilter.Execute();
-            ok = eq("el filtro toma el foco", this.TxtFilter.Focused, true) && ok;
+            ok = eq("el filtro toma el foco", TxtFilter.Focused, true) && ok;
 
             /* Copy and paste, at the layer that does the work (the clipboard
              * answers later, and a check cannot wait for it). */
@@ -5709,11 +5709,11 @@ export class MainForm extends Form {
 
             /* The status filter composes with the name's. */
             const all = this.visibleTasks(this.holder.project).length;
-            this.CmbStatus.Index = 6;
+            CmbStatus.Index = 6;
             this.CmbStatus_Select();
             ok = eq("el filtro de estado acota", this.visibleTasks(this.holder.project).length <= all,
                     true) && ok;
-            this.CmbStatus.Index = 0;
+            CmbStatus.Index = 0;
             this.CmbStatus_Select();
             ok = eq("y Todas lo devuelve", this.visibleTasks(this.holder.project).length, all) && ok;
 
@@ -6179,7 +6179,7 @@ export class MainForm extends Form {
                         `${shape()} ${hito.Duration} ${durationText(hito, this.holder.project)}`,
                         "0S 1 2M 3 PT0H0M0S 0d") && ok;
                 this.edit.undo();
-                this.Tasks.Key = "2";
+                Tasks.Key = "2";
                 this.Tasks_Select();
                 this.ActAddSummary.Execute();
                 const sum = this.selectedTask();
@@ -6215,18 +6215,18 @@ export class MainForm extends Form {
 
                 /* Lo mismo desde la tabla: dos filas elegidas, los comandos
                  * del menú, y la selección sigue siendo las dos. */
-                this.Tasks.Key = "1";
+                Tasks.Key = "1";
                 this.Tasks_Select();
-                this.Tasks.SelectedKeys = ["1", "2"];
+                Tasks.SelectedKeys = ["1", "2"];
                 ok = eq("la tabla toma dos filas", this.selectedUIDs().join(","), "1,2") && ok;
                 this.ActAddSummary.Execute();
                 ok = eq("el resumen sobre las elegidas", shape(), "0S 1S 1.1 1.2") && ok;
                 this.edit.undo();
                 this.fill(1);
-                this.Tasks.SelectedKeys = ["1", "2"];
+                Tasks.SelectedKeys = ["1", "2"];
                 this.ActIndent.Execute();
                 ok = eq("indentar las elegidas", shape(), "0S 1S 1.1") && ok;
-                ok = eq("y siguen elegidas", this.Tasks.SelectedKeys.join(","), "1,2") && ok;
+                ok = eq("y siguen elegidas", Tasks.SelectedKeys.join(","), "1,2") && ok;
                 this.edit.undo();
                 this.fill();
             }
@@ -6284,17 +6284,17 @@ export class MainForm extends Form {
                         order(), `0,1,${nueva.UID},2,${nueva.UID + 1}`) && ok;
                 this.edit.undo(); this.edit.undo();
                 this.fill(1);
-                this.Tasks.Key = "1";
+                Tasks.Key = "1";
                 this.Tasks_Select();
                 ok = eq("Ctrl+X corta", this.rowKey("x", true) && order(), "0,2") && ok;
                 ok = eq("y el corte sale con un deshacer",
                         this.edit.undo() && order(), "0,1,2") && ok;
                 this.fill(2);
-                this.Tasks.Key = "1";
+                Tasks.Key = "1";
                 this.Tasks_Select();
                 this.ActCut.Execute();
                 this.fill(2);
-                this.Tasks.Key = "2";
+                Tasks.Key = "2";
                 this.Tasks_Select();
                 const back = this.edit.pasteTasks(this.clip, 2);
                 ok = eq("pegar arriba de la elegida", order(), `0,${back.UID},2`) && ok;
@@ -6404,7 +6404,7 @@ export class MainForm extends Form {
                 const resWas  = project().Resources.length;
 
                 ok = eq("dos nombres en la celda",
-                        this.Tasks.Emit("CellEdit", "2", atRes, "Ana; Bruno[50%]") !== false,
+                        Tasks.Emit("CellEdit", "2", atRes, "Ana; Bruno[50%]") !== false,
                         true) && ok;
                 ok = eq("crean los dos recursos", project().Resources.length, resWas + 2) && ok;
                 ok = eq("y los asignan", `${units("Ana")} ${units("Bruno")}`, "1 0.5") && ok;
@@ -6413,29 +6413,29 @@ export class MainForm extends Form {
                         resourcesText(build(), project()), "Ana; Bruno[50%]") && ok;
 
                 ok = eq("lo mismo otra vez no es un paso",
-                        this.Tasks.Emit("CellEdit", "2", atRes, "Ana; Bruno[50]") !== false &&
+                        Tasks.Emit("CellEdit", "2", atRes, "Ana; Bruno[50]") !== false &&
                         this.edit.at, stepWas + 1) && ok;
 
-                this.Tasks.Emit("CellEdit", "2", atRes, " ana [25%] ");
+                Tasks.Emit("CellEdit", "2", atRes, " ana [25%] ");
                 ok = eq("otras mayúsculas son el mismo recurso",
                         project().Resources.length, resWas + 2) && ok;
                 ok = eq("las unidades cambian y el que falta se va",
                         `${units("Ana")} ${units("Bruno")}`, "0.25 null") && ok;
 
                 ok = eq("un corchete que no es un número se rechaza",
-                        this.Tasks.Emit("CellEdit", "2", atRes, "Ana[mucho]"), false) && ok;
+                        Tasks.Emit("CellEdit", "2", atRes, "Ana[mucho]"), false) && ok;
                 ok = eq("y unas unidades sin nombre",
-                        this.Tasks.Emit("CellEdit", "2", atRes, "[50%]"), false) && ok;
+                        Tasks.Emit("CellEdit", "2", atRes, "[50%]"), false) && ok;
                 ok = eq("la coma decimal dentro del corchete",
                         JSON.stringify(parseResourceNames("A[12,5%], B").resources),
                         '[{"Name":"A","Amount":12.5},{"Name":"B"}]') && ok;
 
-                this.Tasks.Emit("CellEdit", "2", atRes, "");
+                Tasks.Emit("CellEdit", "2", atRes, "");
                 ok = eq("vaciarla desasigna", units("Ana"), null) && ok;
 
                 /* Un material lleva su cantidad, no un porcentaje. */
                 this.edit.addResource({ Name: "Cemento", Type: 0, MaterialLabel: "bolsas" });
-                this.Tasks.Emit("CellEdit", "2", atRes, "Cemento[10]");
+                Tasks.Emit("CellEdit", "2", atRes, "Cemento[10]");
                 ok = eq("un material lleva cantidad", units("Cemento"), 10) && ok;
                 ok = eq("y su etiqueta",
                         resourcesText(build(), project()), "Cemento[10 bolsas]") && ok;
@@ -6661,14 +6661,14 @@ export class MainForm extends Form {
             const bar2 = (task, gg) => ({ a: gg.x(whenMs(task.Start)),
                                           b: gg.x(whenMs(task.Finish)) });
             let sh = shapeOf();
-            this.TxtName.SetFocus();      // where the keyboard usually is
+            TxtName.SetFocus();      // where the keyboard usually is
             this.Gantt_MouseDown(sh.pts[2], sh.pts[3] + 4, 1, false, false);
             this.Gantt_MouseUp();
             ok = eq("a click on a link chooses it", JSON.stringify(this.selLink),
                     '{"succ":2,"pred":1}') && ok;
-            ok = eq("and the chart can hold the keyboard", this.Gantt.Focusable, true) && ok;
+            ok = eq("and the chart can hold the keyboard", Gantt.Focusable, true) && ok;
             ok = eq("and takes it from the name field",
-                    `${this.Gantt.Focused}/${this.TxtName.Focused}`, "true/false") && ok;
+                    `${Gantt.Focused}/${TxtName.Focused}`, "true/false") && ok;
             ok = eq("Delete takes it out", this.Gantt_KeyPress("Delete") + ":" +
                     edit.task(2).Links.length, "true:0") && ok;
             edit.undo();
@@ -6794,15 +6794,15 @@ export class MainForm extends Form {
          * height is asked for in its own draw (the sizing pass would not take
          * it), so the first frames have it at nothing and the row alignment is
          * only true once it has been given a rectangle. */
-        const ready = () => this.Tasks.Height > 0 && this.Tasks.HeaderHeight > 0 &&
-                          this.Tasks.RowHeight > 0 &&
-                          this.Header.Bounds().Height > 0;
+        const ready = () => Tasks.Height > 0 && Tasks.HeaderHeight > 0 &&
+                          Tasks.RowHeight > 0 &&
+                          Header.Bounds().Height > 0;
         const wait = () => {
             if (ready() || this.viewTries-- <= 0) {
                 if (!ready())
                     print(`view the table was never laid out ` +
-                          `(${this.Tasks.Height}px, header ${this.Tasks.HeaderHeight}, ` +
-                          `row ${this.Tasks.RowHeight})`);
+                          `(${Tasks.Height}px, header ${Tasks.HeaderHeight}, ` +
+                          `row ${Tasks.RowHeight})`);
                 this.viewAssertions(eq, yes);
                 return;
             }
@@ -6814,7 +6814,7 @@ export class MainForm extends Form {
     viewAssertions(eq, yes) {
         let ok = true;
         try {
-            const t = this.Tasks;
+            const t = Tasks;
             const rowH  = t.RowHeight, headH = t.HeaderHeight;
             const view  = t.Height - headH;
             const rows  = ganttRows(this.holder.project).length;
@@ -6834,8 +6834,8 @@ export class MainForm extends Form {
              * is what keeps the first row on each side of the divider on the same
              * line -- the strip a pixel short and the whole plan is skewed by
              * one. */
-            const tb = t.Bounds(this.PlanSplit), hb = this.Header.Bounds(this.PlanSplit);
-            const gb = this.Gantt.Bounds(this.PlanSplit);
+            const tb = t.Bounds(PlanSplit), hb = Header.Bounds(PlanSplit);
+            const gb = Gantt.Bounds(PlanSplit);
             ok = eq("the list and the strip share a top", tb.Y, hb.Y) && ok;
             ok = eq("the strip is as tall as the list's heading",
                     Math.round(hb.Height), headH) && ok;
@@ -6848,7 +6848,7 @@ export class MainForm extends Form {
              * way the list's is: the `button` class, which is what a column
              * view's own heading is. */
             ok = eq("the strip sits on the ground the list's heading does",
-                    this.Header.Style, "view") && ok;
+                    Header.Style, "view") && ok;
 
             /* The chart's geometry is the list's, in every part. */
             const g = this.planGeom();
@@ -6886,10 +6886,10 @@ export class MainForm extends Form {
              * scroll itself: a notch is three rows. `Emit` is what the runtime's
              * own suite installs a pointer event with. */
             const at = t.ScrollY;
-            this.Gantt.Emit("MouseWheel", 0, 1);
+            Gantt.Emit("MouseWheel", 0, 1);
             ok = eq("a notch over the chart moves the list by three rows",
                     t.ScrollY - at, 3 * rowH) && ok;
-            this.Gantt.Emit("MouseWheel", 1, 0);
+            Gantt.Emit("MouseWheel", 1, 0);
             ok = eq("and a horizontal notch leaves it alone", t.ScrollY - at,
                     3 * rowH) && ok;
             t.ScrollY = 0;
@@ -6932,11 +6932,11 @@ export class MainForm extends Form {
             if (!bar) {
                 print("view no bar on screen to click: the plan has none dated");
             } else {
-                const said = this.Log.Text;
+                const said = Log.Text;
                 this.Gantt_MouseDown(bar.x, bar.y, 1, false, false);
                 this.Gantt_MouseUp();
                 ok = yes("a click on a bar that moves nothing writes nothing",
-                         this.Log.Text === said) && ok;
+                         Log.Text === said) && ok;
                 ok = eq("and leaves the scroll alone", t.ScrollY, kept) && ok;
             }
 
@@ -6960,7 +6960,7 @@ export class MainForm extends Form {
      * scroll against the layout.
      */
     viewKeep(eq, yes, ok, kept) {
-        const t = this.Tasks;
+        const t = Tasks;
         const plan = this.visibleTasks(this.holder.project);
         const first = Math.ceil(kept / this.viewRow) + 1;
         const task = plan.slice(first).find((x) => !x.Summary) || plan[first];
@@ -7011,7 +7011,7 @@ export class MainForm extends Form {
      * and the adjustment is a frame behind either way.
      */
     viewFold(eq, yes, ok) {
-        const t = this.Tasks;
+        const t = Tasks;
         /* A **nested** branch to fold: one with a few rows under it and rows
          * after it, which is the case where the two panes agree above the fold
          * and diverge below it. The root would fold to a single row and settle
@@ -7048,7 +7048,7 @@ export class MainForm extends Form {
     }
 
     viewFoldNow(eq, yes, ok, key, selected, tries = 0) {
-        const t = this.Tasks;
+        const t = Tasks;
         /* A reveal the earlier phases queued lands after the first tick and
          * takes the list to the end; once it has, the top is asked for again. */
         if (t.ScrollY !== 0 && tries < 3) {
@@ -7130,7 +7130,7 @@ export class MainForm extends Form {
      * landed there.
      */
     viewFoldRows(eq, yes, ok, key) {
-        const t = this.Tasks;
+        const t = Tasks;
         const chart = this.chartRows();
         const rows = this.visibleTasks(this.holder.project);
         let shown = 0, wrong = 0, first = null;
@@ -7195,11 +7195,11 @@ export class MainForm extends Form {
      * themselves and not against the function that produced them.
      */
     viewFilterPhase(eq, yes, ok) {
-        const t = this.Tasks;
+        const t = Tasks;
         try {
             const whole = ganttRows(this.holder.project).length;
             const name = this.viewFilter;
-            this.TxtFilter.Text = name;
+            TxtFilter.Text = name;
             this.TxtFilter_Change();
 
             const drawn = this.chartRows();
@@ -7232,7 +7232,7 @@ export class MainForm extends Form {
                     g.headH + last * g.rowH - g.scrollY,
                     g.headH + last * this.rowHeight() - g.scrollY) && ok;
 
-            this.TxtFilter.Text = "";
+            TxtFilter.Text = "";
             this.TxtFilter_Change();
             ok = eq("and the whole plan comes back to both",
                     this.chartRows().length, whole) && ok;
@@ -7244,7 +7244,7 @@ export class MainForm extends Form {
         }
     }
     viewFile(eq, yes, ok) {
-        const t = this.Tasks;
+        const t = Tasks;
         try {
             const rows = this.chartRows().length;
             const fg = this.fileGeom();
@@ -7262,10 +7262,10 @@ export class MainForm extends Form {
              * is what the heading was: the rows' areas on the two sides are the
              * same area, which is the thing that has to be true for a row to be
              * on one line with its name. */
-            const strip = Math.round(this.Header.Bounds(this.PlanSplit).Height);
+            const strip = Math.round(Header.Bounds(PlanSplit).Height);
             ok = yes("and the pane is back to the list's own height",
-                     strip + Math.round(this.Gantt.Bounds(this.PlanSplit).Height) ===
-                     Math.round(t.Bounds(this.PlanSplit).Height)) && ok;
+                     strip + Math.round(Gantt.Bounds(PlanSplit).Height) ===
+                     Math.round(t.Bounds(PlanSplit).Height)) && ok;
             this.viewGrow(eq, yes, ok);
         } catch (e) {
             print(`view ERROR ${e.message}`);
@@ -7453,7 +7453,7 @@ export class MainForm extends Form {
      * the start half is what moves, which is the same paned the growth uses.
      */
     viewGrow(eq, yes, ok) {
-        const width = (c) => c.Bounds(this.Body).Width;
+        const width = (c) => c.Bounds(Body).Width;
         /* The style, with a painter that records: the claims that need a plan
          * with a weekend in it, which the four-task fixtures are not. */
         this.viewStyle();
@@ -7463,11 +7463,11 @@ export class MainForm extends Form {
          * a floor: two rows of 9-point type in a 25-pixel band is 7-point type,
          * and the band now holds both at the size an axis wants. */
         ok = eq("the list's heading is given a floor",
-                this.Tasks.HeaderMinHeight, 34) && ok;
-        ok = yes("and it reaches it", this.Tasks.HeaderHeight >= 34,
-                 this.Tasks.HeaderHeight) && ok;
+                Tasks.HeaderMinHeight, 34) && ok;
+        ok = yes("and it reaches it", Tasks.HeaderHeight >= 34,
+                 Tasks.HeaderHeight) && ok;
         ok = eq("and the chart draws its ruler in that height", this.headHeight(),
-                this.Tasks.HeaderHeight) && ok;
+                Tasks.HeaderHeight) && ok;
 
         /* And the ground: the chart declares a transparent one, and what it
          * draws never covers the frame -- which is the whole of how the two
@@ -7478,11 +7478,11 @@ export class MainForm extends Form {
          * now, which is the whole of the fix -- and it is the class, not a
          * colour, because a colour set on the control is written into a
          * stylesheet above the theme's and would mask the class that works. */
-        ok = eq("the chart wears the class a list wears", this.Gantt.Style,
+        ok = eq("the chart wears the class a list wears", Gantt.Style,
                 "view") && ok;
-        ok = eq("and paints no ground of its own over it", this.Gantt.Background,
+        ok = eq("and paints no ground of its own over it", Gantt.Background,
                 "") && ok;
-        ok = eq("nor the scroller around it", this.GanttScroll.Background,
+        ok = eq("nor the scroller around it", GanttScroll.Background,
                 "") && ok;
 
         /* **The chart is floored, not sized.** `Auto` asks for no floor and the
@@ -7490,36 +7490,36 @@ export class MainForm extends Form {
          * and the scroller shows the rest, while the window is never asked for
          * it. A floor is a size, and a size is the next frame's, so the scroller
          * is asked a turn later. */
-        const pane = this.GanttScroll.Bounds();
-        ok = eq("Auto is the pane's own width", this.Gantt.Bounds().Width,
+        const pane = GanttScroll.Bounds();
+        ok = eq("Auto is the pane's own width", Gantt.Bounds().Width,
                 pane.Width) && ok;
         ok = eq("and there is nothing to scroll sideways",
-                this.GanttScroll.ScrollMaxX, 0) && ok;
+                GanttScroll.ScrollMaxX, 0) && ok;
 
-        this.CmbScale.Index = 1;   // Day: a day per 30 px
+        CmbScale.Index = 1;   // Day: a day per 30 px
         this.CmbScale_Select();
         const span = this.chartRange();
         const days = span ? (span.to - span.from) / DAY_MS : 0;
         ok = eq("a scale asks the timescale's width as a floor",
-                this.Gantt.MinWidth, Math.round(PAD + days * 30 + 8)) && ok;
+                Gantt.MinWidth, Math.round(PAD + days * 30 + 8)) && ok;
 
         ok = eq("the plan area takes the room, not the panel",
-                this.BodySplit.Grows, "Start") && ok;
+                BodySplit.Grows, "Start") && ok;
         ok = eq("and inside it, the chart and not the list",
-                this.PlanSplit.Grows, "End") && ok;
+                PlanSplit.Grows, "End") && ok;
 
-        const body  = this.Body.Bounds().Width;
-        const panel = width(this.PropsScroll);
+        const body  = Body.Bounds().Width;
+        const panel = width(PropsScroll);
         ok = yes("the panel is a form of its own width and not the space the window has",
                  panel * 2 < body, `${panel} of ${body}`) && ok;
         ok = yes("and the divider is where the panel ends",
-                 Math.abs(this.BodySplit.Position - (body - panel)) <= 1,
-                 `${this.BodySplit.Position} against ${body - panel}`) && ok;
+                 Math.abs(BodySplit.Position - (body - panel)) <= 1,
+                 `${BodySplit.Position} against ${body - panel}`) && ok;
 
-        const plan  = width(this.PlanSplit);
-        const tasks = width(this.Tasks);
-        const chart = width(this.GanttScroll);
-        ok = eq("the list is the divider's half", tasks, this.PlanSplit.Position) && ok;
+        const plan  = width(PlanSplit);
+        const tasks = width(Tasks);
+        const chart = width(GanttScroll);
+        ok = eq("the list is the divider's half", tasks, PlanSplit.Position) && ok;
         ok = eq("and the chart is what is left of the plan",
                 tasks + chart, plan - 1) && ok;
 
@@ -7527,15 +7527,15 @@ export class MainForm extends Form {
          * from code, and the half in front of it is the one that moved. A
          * divider set from code is laid out on the next frame, so this is asked
          * a turn later -- the same rule every measurement in this app follows. */
-        const at = this.PlanSplit.Position;
-        this.PlanSplit.Position = at - 120;
+        const at = PlanSplit.Position;
+        PlanSplit.Position = at - 120;
         this.viewGrows = { eq, yes, ok, width, plan, at, tasks, pane };
         Timer.After(60, () => {
             const g = this.viewGrows;
-            const chartW = this.Gantt.Bounds().Width;
+            const chartW = Gantt.Bounds().Width;
             ok = yes("and the scroller is what shows the difference",
-                     this.GanttScroll.ScrollMaxX > 0,
-                     `maxX ${this.GanttScroll.ScrollMaxX}`) && ok;
+                     GanttScroll.ScrollMaxX > 0,
+                     `maxX ${GanttScroll.ScrollMaxX}`) && ok;
             ok = yes("with the chart wider than the pane", chartW > g.pane.Width,
                      `${chartW} in ${g.pane.Width}`) && ok;
             ok = yes("while the window is never asked for it",
@@ -7543,13 +7543,13 @@ export class MainForm extends Form {
                      `window ${this.Bounds().Width}`) && ok;
             /* The ruler is laid out over the chart's width and follows its
              * scroll, not squeezed into the pane. */
-            const stripW = this.Header.Bounds().Width;
+            const stripW = Header.Bounds().Width;
             ok = eq("the ruler spans the chart, not the pane",
                     this.rulerFrame(stripW).full, chartW) && ok;
-            this.GanttScroll.ScrollX = 40;
+            GanttScroll.ScrollX = 40;
             ok = eq("and travels with the chart's scroll",
-                    this.rulerFrame(stripW).shift, this.GanttScroll.ScrollX) && ok;
-            this.GanttScroll.ScrollX = 0;
+                    this.rulerFrame(stripW).shift, GanttScroll.ScrollX) && ok;
+            GanttScroll.ScrollX = 0;
 
             /* **Scroll to Task**: a task from the middle of the span, past the
              * pane's right edge and with chart enough after it, chosen; the
@@ -7559,28 +7559,28 @@ export class MainForm extends Form {
             const late = this.chartRows().filter((t) => whenMs(t.Start) !== null)
                 .reduce((a, b) => (Math.abs(whenMs(b.Start) - mid) <
                                    Math.abs(whenMs(a.Start) - mid) ? b : a));
-            this.Tasks.Key = String(late.UID);
+            Tasks.Key = String(late.UID);
             this.Tasks_Select();
-            ok = eq("choosing a row does not move the chart", this.GanttScroll.ScrollX, 0) && ok;
+            ok = eq("choosing a row does not move the chart", GanttScroll.ScrollX, 0) && ok;
             ok = eq("Scroll to Task is offered for it", this.ActScrollToTask.Enabled, true) && ok;
             this.ActScrollToTask_Execute();
             const gs = ganttGeometry(this.chartRows(), this.ganttWidth(), this.ganttHeight(),
                                      this.step, this.planGeom());
-            const barAt = gs.x(whenMs(late.Start)) - this.GanttScroll.ScrollX;
-            const paneW = this.GanttScroll.Bounds().Width;
+            const barAt = gs.x(whenMs(late.Start)) - GanttScroll.ScrollX;
+            const paneW = GanttScroll.Bounds().Width;
             ok = yes("Scroll to Task brings its start into the pane, near the left",
-                     this.GanttScroll.ScrollX > 0 && barAt > 0 && barAt < paneW / 2,
-                     `start at ${Math.round(barAt)} of ${paneW}, scrolled ${this.GanttScroll.ScrollX}`) && ok;
-            this.GanttScroll.ScrollX = 0;
-            this.CmbScale.Index = 0;   // back to Auto
+                     GanttScroll.ScrollX > 0 && barAt > 0 && barAt < paneW / 2,
+                     `start at ${Math.round(barAt)} of ${paneW}, scrolled ${GanttScroll.ScrollX}`) && ok;
+            GanttScroll.ScrollX = 0;
+            CmbScale.Index = 0;   // back to Auto
             this.CmbScale_Select();
-            ok = eq("moving the divider moves the list with it", g.width(this.Tasks),
+            ok = eq("moving the divider moves the list with it", g.width(Tasks),
                     g.at - 120) && ok;
-            ok = eq("and the chart takes the difference", g.width(this.GanttScroll),
+            ok = eq("and the chart takes the difference", g.width(GanttScroll),
                     g.plan - 1 - (g.at - 120)) && ok;
-            this.PlanSplit.Position = g.at;
+            PlanSplit.Position = g.at;
             Timer.After(60, () => {
-                ok = eq("and it comes back", g.width(this.Tasks),
+                ok = eq("and it comes back", g.width(Tasks),
                         g.tasks) && ok;
                 print(ok ? "CHECK-OK" : "CHECK-FAILED");
                 Application.Quit(ok ? 0 : 1);
@@ -7820,7 +7820,7 @@ export class MainForm extends Form {
 
             /* La duración por la puerta de la celda: Build espera a Analyse, el
              * comienzo no se mueve y el fin se corre tres días de trabajo. */
-            ok = this.Tasks.Emit("CellEdit", "2", atDurR, "3d") !== false &&
+            ok = Tasks.Emit("CellEdit", "2", atDurR, "3d") !== false &&
                  edit.task(2).Duration === "PT24H0M0S" &&
                  edit.task(2).Start === buildWas.Start &&
                  edit.task(2).Finish === "2026-09-07T17:00:00" && ok;
@@ -7831,14 +7831,14 @@ export class MainForm extends Form {
 
             /* Una fecha tipeada queda -- Inicio no antes de, con su fecha -- y
              * el pase la respeta; un fin tipeado es Fin no antes de. */
-            ok = this.Tasks.Emit("CellEdit", "2", atStartR, "2026-09-10") !== false &&
+            ok = Tasks.Emit("CellEdit", "2", atStartR, "2026-09-10") !== false &&
                  edit.task(2).ConstraintType === 4 &&
                  edit.task(2).ConstraintDate === "2026-09-10T08:00:00" &&
                  edit.task(2).Start === "2026-09-10T08:00:00" && ok;
             print(`edit recalc start pin=${edit.task(2).ConstraintType}`);
             edit.undo();
             this.fill(2);
-            ok = this.Tasks.Emit("CellEdit", "2", atFinishR, "2026-09-30") !== false &&
+            ok = Tasks.Emit("CellEdit", "2", atFinishR, "2026-09-30") !== false &&
                  edit.task(2).ConstraintType === 6 &&
                  edit.task(2).ConstraintDate === "2026-09-30T17:00:00" &&
                  edit.task(2).Finish === "2026-09-30T17:00:00" && ok;
@@ -7851,7 +7851,7 @@ export class MainForm extends Form {
              * duración tipeada lleva su fin, y F5 es lo que mueve a las
              * demás. */
             edit.auto = false;
-            ok = this.Tasks.Emit("CellEdit", "2", atDurR, "5d") !== false &&
+            ok = Tasks.Emit("CellEdit", "2", atDurR, "5d") !== false &&
                  edit.task(2).Duration === "PT40H0M0S" &&
                  edit.task(2).Finish === "2026-09-09T17:00:00" && ok;
             const recalcRun = edit.recalculate();
@@ -7946,12 +7946,12 @@ export class MainForm extends Form {
                  picked.indexOf("start") >= 0 && ok;
 
             /* The panel's own road: select UID 1, type, Apply. */
-            this.Tasks.Key = "1";
+            Tasks.Key = "1";
             this.Tasks_Select();
-            this.TxtName.Text      = "Analyse II";
-            this.TxtStart.Text     = "2026-09-01 09:00";
-            this.TxtDuration.Text  = "2d";
-            this.SpinPercent.Value = 75;
+            TxtName.Text      = "Analyse II";
+            TxtStart.Text     = "2026-09-01 09:00";
+            TxtDuration.Text  = "2d";
+            SpinPercent.Value = 75;
             ok = this.applyFields() && ok;
 
             const task = edit.task(1);
@@ -8026,14 +8026,14 @@ export class MainForm extends Form {
 
             /* And the panel shows it: the table the row came from. */
             this.fill(3);
-            ok = this.Tasks.Key === "3" && this.Links.Count === 1 && ok;
+            ok = Tasks.Key === "3" && Links.Count === 1 && ok;
             print(`edit links uid=3 count=${edit.task(3).Links.length} ` +
-                  `rows=${this.Links.Count}`);
+                  `rows=${Links.Count}`);
 
             /* The constraint fields through the panel: a start-no-earlier-
              * than, written by Apply like any other field. */
-            this.CmbConstraint.Index = 4;   // SNET
-            this.TxtConstraint.Text  = "2026-09-04 08:00";
+            CmbConstraint.Index = 4;   // SNET
+            TxtConstraint.Text  = "2026-09-04 08:00";
             ok = this.applyFields() &&
                  edit.task(3).ConstraintType === 4 &&
                  edit.task(3).ConstraintDate === "2026-09-04T08:00:00" && ok;
@@ -8042,14 +8042,14 @@ export class MainForm extends Form {
 
             /* Notes through the panel too: the last field, and a multi-line
              * one. */
-            this.TxtNotes.Text = "Edited in the harness";
+            TxtNotes.Text = "Edited in the harness";
             ok = this.applyFields() &&
                  edit.task(3).Notes === "Edited in the harness" && ok;
             print(`edit notes="${edit.task(3).Notes}"`);
 
             /* The estimate flag through the panel: the duration field keeps
              * its value and the row shows the `?`. */
-            this.ChkEstimated.Active = true;
+            ChkEstimated.Active = true;
             ok = this.applyFields() && edit.task(3).Estimated === true && ok;
             print(`edit estimated=${edit.task(3).Estimated}`);
 
@@ -8099,7 +8099,7 @@ export class MainForm extends Form {
             const hand = typedOn({ Manual: true, Start: "2026-09-07T08:00:00",
                                    Finish: "2026-09-08T17:00:00",
                                    Duration: "PT16H0M0S", Estimated: true });
-            ok = this.Tasks.Emit("CellEdit", String(hand), atFinishT, "2026-09-10") !== false &&
+            ok = Tasks.Emit("CellEdit", String(hand), atFinishT, "2026-09-10") !== false &&
                  edit.task(hand).Duration === "PT32H0M0S" &&
                  edit.task(hand).Start === "2026-09-07T08:00:00" &&
                  edit.task(hand).Finish === "2026-09-10T17:00:00" &&
@@ -8108,12 +8108,12 @@ export class MainForm extends Form {
             print(`edit typed manual finish duration=${edit.task(hand).Duration} ` +
                   `start=${shortDate(edit.task(hand).Start)} ` +
                   `constraint=${edit.task(hand).ConstraintType || 0}`);
-            ok = this.Tasks.Emit("CellEdit", String(hand), atStartT, "2026-09-14") !== false &&
+            ok = Tasks.Emit("CellEdit", String(hand), atStartT, "2026-09-14") !== false &&
                  edit.task(hand).Duration === "PT32H0M0S" &&
                  edit.task(hand).Finish === "2026-09-17T17:00:00" &&
                  (edit.task(hand).ConstraintType || 0) === 0 && ok;
             print(`edit typed manual start finish=${shortDate(edit.task(hand).Finish)}`);
-            ok = this.Tasks.Emit("CellEdit", String(hand), atFinishT, "2026-09-11") === false &&
+            ok = Tasks.Emit("CellEdit", String(hand), atFinishT, "2026-09-11") === false &&
                  edit.task(hand).Finish === "2026-09-17T17:00:00" && ok;
             for (let k = 0; k < 4; k++) edit.undo();
 
@@ -8124,7 +8124,7 @@ export class MainForm extends Form {
                                     Duration: "PT24H0M0S", PercentComplete: 50,
                                     ActualStart: "2026-09-01T08:00:00",
                                     Estimated: true });
-            ok = this.Tasks.Emit("CellEdit", String(begun), atFinishT, "2026-09-08") !== false &&
+            ok = Tasks.Emit("CellEdit", String(begun), atFinishT, "2026-09-08") !== false &&
                  edit.task(begun).Duration === "PT48H0M0S" &&
                  edit.task(begun).Start === "2026-09-01T08:00:00" &&
                  edit.task(begun).Finish === "2026-09-08T17:00:00" &&
@@ -8143,7 +8143,7 @@ export class MainForm extends Form {
                                      Finish: "2026-09-03T17:00:00",
                                      Duration: "PT24H0M0S", PercentComplete: 50,
                                      ActualStart: "2026-09-01T08:00:00" });
-            ok = this.Tasks.Emit("CellEdit", String(moving), atStartT, "2026-09-07") !== false &&
+            ok = Tasks.Emit("CellEdit", String(moving), atStartT, "2026-09-07") !== false &&
                  edit.task(moving).Start === "2026-09-07T08:00:00" &&
                  edit.task(moving).ActualStart === "2026-09-07T08:00:00" &&
                  edit.task(moving).Finish === "2026-09-09T17:00:00" &&
@@ -8158,7 +8158,7 @@ export class MainForm extends Form {
             /* Un fin en domingo va al día laborable anterior, como Project
              * propone por defecto, y la restricción lleva esa fecha. */
             const sunday = typedOn({ Duration: "PT16H0M0S" });
-            ok = this.Tasks.Emit("CellEdit", String(sunday), atFinishT, "2026-09-20") !== false &&
+            ok = Tasks.Emit("CellEdit", String(sunday), atFinishT, "2026-09-20") !== false &&
                  edit.task(sunday).Start === "2026-09-17T08:00:00" &&
                  edit.task(sunday).Finish === "2026-09-18T17:00:00" &&
                  edit.task(sunday).ConstraintType === 6 &&
@@ -8242,7 +8242,7 @@ export class MainForm extends Form {
             ok = edit.setProject({ MinutesPerDay: 420, MinutesPerWeek: 2100,
                                    DaysPerMonth: 20 }) && ok;
             this.fill(2);
-            this.TxtDuration.Text = "1d";
+            TxtDuration.Text = "1d";
             ok = this.applyFields() &&
                  edit.task(2).Duration === "PT7H0M0S" && ok;
             print(`edit minutes a day: 1d -> ${edit.task(2).Duration}`);
@@ -8253,7 +8253,7 @@ export class MainForm extends Form {
              * que el trabajo viejo decía. Es la dirección en que Project edita,
              * y el paso que la aplica es el mismo `commit`. */
             this.edit.auto = true;
-            this.TxtDuration.Text = "2d";
+            TxtDuration.Text = "2d";
             ok = this.applyFields() &&
                  edit.task(2).Duration === "PT14H0M0S" &&
                  edit.task(2).Work === "PT28H0M0S" && ok;
@@ -8297,7 +8297,7 @@ export class MainForm extends Form {
             ok = edit.setFieldDef({ FieldID: "188743731", FieldName: "Text1",
                                     Alias: "External_ID" }) && ok;
             this.fill(2);
-            this.TxtAttr.Text = "4821";
+            TxtAttr.Text = "4821";
             ok = this.applyFields() &&
                  attrOf(edit.task(2), "188743731") === "4821" && ok;
             print(`edit custom field=${attrOf(edit.task(2), "188743731")}`);
@@ -8342,16 +8342,16 @@ export class MainForm extends Form {
              * con el botón de abrir siguiendo la dirección. Se limpia antes de
              * guardar, para no mover el golden. */
             this.fill(2);
-            this.TxtLinkText.Text    = "Ticket 4821";
-            this.TxtLinkAddress.Text = "https://glpi.example/front/ticket.form.php?id=4821";
+            TxtLinkText.Text    = "Ticket 4821";
+            TxtLinkAddress.Text = "https://glpi.example/front/ticket.form.php?id=4821";
             this.TxtLinkAddress_Change();
-            this.TxtLinkSub.Text     = "comentarios";
+            TxtLinkSub.Text     = "comentarios";
             ok = this.applyFields() &&
                  edit.task(2).Hyperlink === "Ticket 4821" &&
                  edit.task(2).HyperlinkAddress ===
                      "https://glpi.example/front/ticket.form.php?id=4821" &&
                  edit.task(2).HyperlinkSubAddress === "comentarios" &&
-                 this.BtnLinkUri.Enabled && ok;
+                 BtnLinkUri.Enabled && ok;
             print(`edit hyperlink=${edit.task(2).HyperlinkAddress}`);
 
             /* Y su columna: un link de verdad -- la tabla la declara `Link` y
@@ -8359,24 +8359,24 @@ export class MainForm extends Form {
              * dirección cuando no hay texto. */
             const linkColumns = this.columns.slice();
             this.setColumns(["link"]);
-            ok = this.Tasks.Columns.length === 2 &&
-                 this.Tasks.Columns[1].Link === true &&
-                 this.Tasks.Row("2")[1] === "Ticket 4821" && ok;
+            ok = Tasks.Columns.length === 2 &&
+                 Tasks.Columns[1].Link === true &&
+                 Tasks.Row("2")[1] === "Ticket 4821" && ok;
             this.setColumns(linkColumns);
 
-            this.TxtLinkText.Text    = "";
-            this.TxtLinkAddress.Text = "";
+            TxtLinkText.Text    = "";
+            TxtLinkAddress.Text = "";
             this.TxtLinkAddress_Change();
-            this.TxtLinkSub.Text     = "";
+            TxtLinkSub.Text     = "";
             ok = this.applyFields() &&
                  edit.task(2).HyperlinkAddress === "" &&
-                 !this.BtnLinkUri.Enabled && ok;
+                 !BtnLinkUri.Enabled && ok;
 
             /* Apply sits under the tabs and only the two that edit fields show it. */
             this.PropsTabs_Switch(2);
-            ok = !this.ApplyBar.Visible && ok;
+            ok = !ApplyBar.Visible && ok;
             this.PropsTabs_Switch(1);
-            ok = this.ApplyBar.Visible && ok;
+            ok = ApplyBar.Visible && ok;
             this.PropsTabs_Switch(0);
 
             /* The resources' own dialog, beside the calendars: the list, a new
@@ -8426,7 +8426,7 @@ export class MainForm extends Form {
                             new MspValueEntry({ ID: 2, Value: "B" })] });
             const lform = FieldForm.open(listDef, edit.holder.project.FieldDefs,
                                          () => {});
-            ok = lform.ChkList.Active && lform.ListBox.Visible &&
+            ok = lform.ChkList.Active && lform.PnlList.Visible &&
                  lform.FieldValues.Count === 2 &&
                  typeof lform.ChkList_Click === "function" &&
                  typeof lform.BtnValAdd_Click === "function" &&
@@ -8459,7 +8459,7 @@ export class MainForm extends Form {
                   `of=${edit.task(2).Baselines.length}`);
 
             this.fill(2);
-            this.SpinPercent.Value = 100;
+            SpinPercent.Value = 100;
             ok = this.applyFields() &&
                  edit.task(2).ActualStart !== "" &&
                  edit.task(2).ActualFinish === edit.task(2).Finish && ok;
@@ -8467,30 +8467,30 @@ export class MainForm extends Form {
                   `${edit.task(2).ActualFinish}`);
 
             /* The filter: the matches and the ancestors that place them. */
-            this.TxtFilter.Text = "Analyse";
+            TxtFilter.Text = "Analyse";
             this.TxtFilter_Change();
-            ok = this.Tasks.Count === 2 && ok;
-            print(`edit filter rows=${this.Tasks.Count}`);
-            this.TxtFilter.Text = "";
+            ok = Tasks.Count === 2 && ok;
+            print(`edit filter rows=${Tasks.Count}`);
+            TxtFilter.Text = "";
             this.TxtFilter_Change();
-            ok = this.Tasks.Count === 4 && ok;
+            ok = Tasks.Count === 4 && ok;
 
             /* The columns are a view: choosing them rebuilds the table and
              * leaves the plan alone.  The choice the window came with is put
              * back at the end, so the run leaves no trace in the settings. */
             const remembered = this.columns.slice();
             this.setColumns(["duration", "percent"]);
-            ok = this.Tasks.Columns.length === 3 &&
-                 this.Tasks.Row("2")[1] === durationText(edit.task(2),
+            ok = Tasks.Columns.length === 3 &&
+                 Tasks.Row("2")[1] === durationText(edit.task(2),
                                                          this.holder.project) &&
-                 String(this.Tasks.Row("2")[2]).endsWith("%") && ok;
+                 String(Tasks.Row("2")[2]).endsWith("%") && ok;
 
             /* A custom field is one more column -- and more than one at a
              * time: each one is read by its `FieldID`. */
             this.setColumns(["duration", fieldColumnID("188743731"), "cost"]);
-            ok = this.Tasks.Columns.length === 4 &&
-                 this.Tasks.Columns[2].Text === "External_ID" &&
-                 this.Tasks.Row("2")[2] === "4821" && ok;
+            ok = Tasks.Columns.length === 4 &&
+                 Tasks.Columns[2].Text === "External_ID" &&
+                 Tasks.Row("2")[2] === "4821" && ok;
 
             this.setColumns(["duration", "start", "finish",
                              fieldColumnID("188743731"), "cost"]);
@@ -8511,8 +8511,8 @@ export class MainForm extends Form {
             this.MnuColHide_Click(2);
             ok = this.columns.indexOf("start") < 0 &&
                  this.visibleColumns().length === 4 &&
-                 this.Tasks.Columns.length === 5 &&
-                 this.Tasks.Row("2").length === 5 && ok;
+                 Tasks.Columns.length === 5 &&
+                 Tasks.Row("2").length === 5 && ok;
             print(`edit headermenu=${menu.length} ` +
                   `hidden=${this.columns.length}`);
             /* Moving and inserting, through the heading's menu: Finish goes
@@ -8539,31 +8539,31 @@ export class MainForm extends Form {
              * heading that carries the arrow is the name's wherever it is. */
             this.MnuColRight_Click(0);
             ok = this.tableColumns().slice(0, 2).join() === "finish,name" &&
-                 this.Tasks.Columns[1].Tree === true &&
-                 !this.Tasks.Columns[0].Tree &&
-                 this.Tasks.Row("2")[1] === edit.task(2).Name &&
+                 Tasks.Columns[1].Tree === true &&
+                 !Tasks.Columns[0].Tree &&
+                 Tasks.Row("2")[1] === edit.task(2).Name &&
                  !item(this.Tasks_HeaderClick(1, 3, false, false), "MnuColHide").enabled && ok;
             this.MnuColHide_Click(1);
             ok = this.tableColumns().indexOf("name") === 1 && ok;
             this.MnuColLeft_Click(1);
-            print(`edit name moves, tree=${this.Tasks.Columns.findIndex((c) => c.Tree)}`);
+            print(`edit name moves, tree=${Tasks.Columns.findIndex((c) => c.Tree)}`);
 
             /* A heading dragged: the runtime moves it and says where, and the
              * order is the app's again -- declared in it, with the outline on
              * the name. */
-            this.Tasks.MoveColumn(0, 2);
+            Tasks.MoveColumn(0, 2);
             this.Tasks_ColumnMove(0, 2);
             ok = this.tableColumns().slice(0, 3).join() === "finish,duration,name" &&
-                 this.Tasks.ColumnOrder.join() === this.Tasks.Columns.map((c, i) => i).join() &&
-                 this.Tasks.Columns[2].Tree === true &&
-                 this.Tasks.Row("2")[2] === edit.task(2).Name && ok;
+                 Tasks.ColumnOrder.join() === Tasks.Columns.map((c, i) => i).join() &&
+                 Tasks.Columns[2].Tree === true &&
+                 Tasks.Row("2")[2] === edit.task(2).Name && ok;
             this.Tasks_ColumnMove(2, 0);
             ok = this.tableColumns()[0] === "name" && ok;
-            print(`edit heading dragged, order=${this.Tasks.ColumnOrder.join()}`);
+            print(`edit heading dragged, order=${Tasks.ColumnOrder.join()}`);
 
             this.MnuColShowAll_Click();
             ok = this.visibleColumns().length === COLUMNS.length + 1 &&
-                 this.Tasks.Columns.length === COLUMNS.length + 2 &&
+                 Tasks.Columns.length === COLUMNS.length + 2 &&
                  !item(this.Tasks_HeaderClick(2, 3, false, false),
                        "MnuColShowAll").enabled && ok;
 
@@ -8587,7 +8587,7 @@ export class MainForm extends Form {
             const atCon   = this.tableColumns().indexOf("constraint");
             const atNotes = this.tableColumns().indexOf("notes");
             const atField = this.tableColumns().indexOf(fieldColumnID("188743731"));
-            const specOf  = (at) => this.Tasks.Columns[at].Editor;
+            const specOf  = (at) => Tasks.Columns[at].Editor;
             this.fill(2);
 
             ok = specOf(atDur) === "Text" &&
@@ -8603,17 +8603,17 @@ export class MainForm extends Form {
             /* **A summary's cells are shut, not refused after the typing**:
              * no editor opens at all, and the field does not move. */
             const wasStart = edit.task(1).Start;
-            ok = this.Tasks.EditCell("1", atStart) === false &&
-                 this.Tasks.EditCell("1", atDur) === false &&
+            ok = Tasks.EditCell("1", atStart) === false &&
+                 Tasks.EditCell("1", atDur) === false &&
                  edit.task(1).Start === wasStart && ok;
             print(`edit cell summary shut`);
 
             /* A Number: the spin opens on `40%`, answers `40`, and the model
              * follows -- one command, one undo. */
             const wasPct = edit.task(2).PercentComplete;
-            this.Tasks.SetCell("2", atPct, "40%");
-            ok = this.Tasks.EditCell("2", atPct) === true &&
-                 this.Tasks.EndEdit() === true &&
+            Tasks.SetCell("2", atPct, "40%");
+            ok = Tasks.EditCell("2", atPct) === true &&
+                 Tasks.EndEdit() === true &&
                  edit.task(2).PercentComplete === 40 && ok;
             edit.undo();
             this.fill(2);
@@ -8623,7 +8623,7 @@ export class MainForm extends Form {
 
             /* A Check: opening it is turning it, and its text is the flag. */
             const wasMile = edit.task(2).Milestone;
-            ok = this.Tasks.EditCell("2", atMile) === true &&
+            ok = Tasks.EditCell("2", atMile) === true &&
                  edit.task(2).Milestone === !wasMile && ok;
             edit.undo();
             this.fill(2);
@@ -8638,7 +8638,7 @@ export class MainForm extends Form {
             /* A day is the plan's own `MinutesPerDay` -- the check edits it
              * earlier, so the arithmetic is read from the project. */
             const threeDays = mspdiDuration(3 * (this.holder.project.MinutesPerDay || 480));
-            const cellDur  = this.Tasks.Emit("CellEdit", "2", atDur, "3d");
+            const cellDur  = Tasks.Emit("CellEdit", "2", atDur, "3d");
             ok = cellDur !== false && edit.task(2).Duration === threeDays && ok;
             edit.undo();
             this.fill(2);
@@ -8646,19 +8646,19 @@ export class MainForm extends Form {
             print(`edit cell duration=${wasDuration} -> ${threeDays} -> undone=` +
                   `${edit.task(2).Duration}`);
 
-            ok = this.Tasks.Emit("CellEdit", "2", atDur, "3x") === false &&
+            ok = Tasks.Emit("CellEdit", "2", atDur, "3x") === false &&
                  edit.task(2).Duration === wasDuration && ok;
             print(`edit cell duration refused`);
 
             /* A Date: a bare day -- what the calendar picks -- takes the plan's
              * own start time, and a word is refused. */
             const wasTaskStart = edit.task(2).Start;
-            ok = this.Tasks.Emit("CellEdit", "2", atStart, "2026-09-10") !== false &&
+            ok = Tasks.Emit("CellEdit", "2", atStart, "2026-09-10") !== false &&
                  edit.task(2).Start === "2026-09-10T08:00:00" && ok;
             edit.undo();
             this.fill(2);
             ok = edit.task(2).Start === wasTaskStart && ok;
-            ok = this.Tasks.Emit("CellEdit", "2", atStart, "soon") === false &&
+            ok = Tasks.Emit("CellEdit", "2", atStart, "soon") === false &&
                  edit.task(2).Start === wasTaskStart && ok;
             print(`edit cell start bare day=${wasTaskStart} -> undone=` +
                   `${edit.task(2).Start}`);
@@ -8676,18 +8676,18 @@ export class MainForm extends Form {
             print(`edit cell lists cal=${calItems ? calItems.Items.join("|") : "-"} ` +
                   `type=${typeItems ? typeItems.Items.length : "-"}`);
 
-            ok = this.Tasks.Emit("CellEdit", "2", atCal, Locale.Text("Project default")) !== false &&
+            ok = Tasks.Emit("CellEdit", "2", atCal, Locale.Text("Project default")) !== false &&
                  edit.task(2).CalendarUID === -1 && ok;
             edit.undo();
             this.fill(2);
             ok = edit.task(2).CalendarUID === 1 && ok;
-            ok = this.Tasks.Emit("CellEdit", "2", atCal, "Nope") === false && ok;
+            ok = Tasks.Emit("CellEdit", "2", atCal, "Nope") === false && ok;
 
-            ok = this.Tasks.Emit("CellEdit", "2", atType, "Fixed work") !== false &&
+            ok = Tasks.Emit("CellEdit", "2", atType, "Fixed work") !== false &&
                  edit.task(2).Type === 2 && ok;
             edit.undo();
             this.fill(2);
-            ok = this.Tasks.Emit("CellEdit", "2", atType, "Fixed") === false && ok;
+            ok = Tasks.Emit("CellEdit", "2", atType, "Fixed") === false && ok;
 
             /* The constraint's dialog: opened by the cell, one command on
              * accept, and the check that keeps it open while the date it needs
@@ -8712,10 +8712,10 @@ export class MainForm extends Form {
                   `back=${JSON.stringify(edit.task(2).ConstraintDate)}`);
 
             /* The dialog itself builds and closes, like every other one. */
-            ConstraintForm.open(this.CmbConstraint.Items, 4, "2026-09-04 08:00",
+            ConstraintForm.open(CmbConstraint.Items, 4, "2026-09-04 08:00",
                                 () => {}, () => "").Close();
 
-            const cellNotes = this.Tasks.Emit("CellEdit", "2", atNotes, "Desde la celda");
+            const cellNotes = Tasks.Emit("CellEdit", "2", atNotes, "Desde la celda");
             ok = cellNotes !== false && edit.task(2).Notes === "Desde la celda" && ok;
             edit.undo();
             this.fill(2);
@@ -8723,21 +8723,21 @@ export class MainForm extends Form {
 
             /* The cell of a custom field, through the command that owns the
              * `ValueGUID` pointer. */
-            const cellAttr = this.Tasks.Emit("CellEdit", "2", atField, "9001");
+            const cellAttr = Tasks.Emit("CellEdit", "2", atField, "9001");
             ok = cellAttr !== false && attrOf(edit.task(2), "188743731") === "9001" && ok;
             edit.undo();
             this.fill(2);
             ok = attrOf(edit.task(2), "188743731") === "4821" && ok;
             print(`edit cell attr back=${attrOf(edit.task(2), "188743731")}`);
 
-            const cellPrio = this.Tasks.Emit("CellEdit", "2", atPrio, "600");
+            const cellPrio = Tasks.Emit("CellEdit", "2", atPrio, "600");
             ok = cellPrio !== false && edit.task(2).Priority === 600 && ok;
             edit.undo();
             this.fill(2);
             print(`edit cell priority=${cellPrio !== false}`);
 
             /* A summary's name is the user's, in the cell like anywhere. */
-            const cellName = this.Tasks.Emit("CellEdit", "1", 0, "Analizado");
+            const cellName = Tasks.Emit("CellEdit", "1", 0, "Analizado");
             ok = cellName !== false && edit.task(1).Name === "Analizado" && ok;
             edit.undo();
             this.fill(2);
@@ -8756,22 +8756,22 @@ export class MainForm extends Form {
             const atDur2   = this.tableColumns().indexOf("duration");
             const atStart2 = this.tableColumns().indexOf("start");
 
-            this.Tasks.CurrentCell = { Row: "2", Column: atDur2 };
-            ok = JSON.stringify(this.Tasks.CurrentCell) ===
+            Tasks.CurrentCell = { Row: "2", Column: atDur2 };
+            ok = JSON.stringify(Tasks.CurrentCell) ===
                  `{"Row":"2","Column":${atDur2}}` &&
                  this.cell.key === "2" && this.cell.id === "duration" && ok;
 
-            const cellEnter = this.Tasks.Emit("CellEdit", "2", atDur2, "3d", "enter");
+            const cellEnter = Tasks.Emit("CellEdit", "2", atDur2, "3d", "enter");
             ok = cellEnter !== false && this.cell.key === navKey &&
                  this.cell.id === "duration" &&
-                 JSON.stringify(this.Tasks.CurrentCell) ===
+                 JSON.stringify(Tasks.CurrentCell) ===
                  `{"Row":"${navKey}","Column":${atDur2}}` && ok;
             print(`edit cell enter -> ${this.cell.key}/${this.cell.id}`);
             edit.undo();
             this.fill(2);
 
-            this.Tasks.CurrentCell = { Row: "2", Column: atDur2 };
-            const cellTab = this.Tasks.Emit("CellEdit", "2", atDur2, "3d", "tab");
+            Tasks.CurrentCell = { Row: "2", Column: atDur2 };
+            const cellTab = Tasks.Emit("CellEdit", "2", atDur2, "3d", "tab");
             ok = cellTab !== false && this.cell.key === "2" &&
                  this.cell.id === "start" && ok;
             edit.undo();
@@ -8779,7 +8779,7 @@ export class MainForm extends Form {
 
             /* El final de una fila da la vuelta a la primera columna de la
              * siguiente, y el comienzo a la última de la anterior. */
-            this.Tasks.CurrentCell = { Row: "2", Column: atStart2 };
+            Tasks.CurrentCell = { Row: "2", Column: atStart2 };
             this.moveCell("right");
             ok = this.cell.key === navKey && this.cell.id === "name" && ok;
             this.moveCell("left");
@@ -8787,11 +8787,11 @@ export class MainForm extends Form {
 
             /* La tecla suelta es el mismo movimiento, y la barra de entrada
              * muestra la celda nueva. */
-            this.Tasks.CurrentCell = { Row: "2", Column: atDur2 };
+            Tasks.CurrentCell = { Row: "2", Column: atDur2 };
             ok = this.Tasks_KeyPress("Return", false, false, false) === true &&
                  this.cell.key === navKey && this.cell.id === "duration" &&
-                 this.TxtEntry.Text === this.Tasks.Cell(navKey, atDur2) &&
-                 this.LblEntry.Text === Locale.Text("Duration") && ok;
+                 TxtEntry.Text === Tasks.Cell(navKey, atDur2) &&
+                 LblEntry.Text === Locale.Text("Duration") && ok;
             ok = this.Tasks_KeyPress("Tab", false, false, false) === true &&
                  this.cell.key === navKey && this.cell.id === "start" && ok;
             ok = this.Tasks_KeyPress("ISO_Left_Tab", false, true, false) === true &&
@@ -8814,21 +8814,21 @@ export class MainForm extends Form {
 
             /* Una edición rechazada no mueve la celda: es la que hay que
              * corregir. */
-            this.Tasks.CurrentCell = { Row: "2", Column: atDur2 };
-            const cellBad = this.Tasks.Emit("CellEdit", "2", atDur2, "3x", "enter");
+            Tasks.CurrentCell = { Row: "2", Column: atDur2 };
+            const cellBad = Tasks.Emit("CellEdit", "2", atDur2, "3x", "enter");
             ok = cellBad === false && this.cell.key === "2" &&
                  this.cell.id === "duration" && ok;
 
             /* **La celda sobrevive a la reconstrucción**: la columna queda y la
              * fila es la que la tabla conserva; una columna que se oculta deja
              * la celda en nada, que es lo que no puede apuntar a otro campo. */
-            this.Tasks.CurrentCell = { Row: "2", Column: atStart2 };
+            Tasks.CurrentCell = { Row: "2", Column: atStart2 };
             this.fill(2);
             ok = this.cell.key === "2" && this.cell.id === "start" &&
-                 JSON.stringify(this.Tasks.CurrentCell) ===
+                 JSON.stringify(Tasks.CurrentCell) ===
                  `{"Row":"2","Column":${atStart2}}` && ok;
             this.setColumns(["duration"]);
-            ok = this.cell === null && this.Tasks.CurrentCell === null && ok;
+            ok = this.cell === null && Tasks.CurrentCell === null && ok;
             print(`edit cell survives fill, hidden column clears`);
             edit.undo();
             this.setColumns(["duration", "start", "percent", "milestone",
@@ -8951,27 +8951,27 @@ export class MainForm extends Form {
             this.setColumns(["duration", "predecessors"]);
             const atPred = this.tableColumns().indexOf("predecessors");
             this.fill(2);
-            ok = this.Tasks.Row("2")[atPred] === "1" && ok;   // the fixture's link
+            ok = Tasks.Row("2")[atPred] === "1" && ok;   // the fixture's link
             const predDays = this.holder.project.MinutesPerDay || 480;
-            ok = this.Tasks.Emit("CellEdit", "2", atPred, "1SS+2d") !== false &&
+            ok = Tasks.Emit("CellEdit", "2", atPred, "1SS+2d") !== false &&
                  edit.task(2).Links.length === 1 &&
                  edit.task(2).Links[0].Type === 3 &&
                  edit.task(2).Links[0].LinkLag === 2 * predDays * 10 && ok;
             this.fill(2);
-            ok = this.Tasks.Row("2")[atPred] === "1SS+2d" && ok;
+            ok = Tasks.Row("2")[atPred] === "1SS+2d" && ok;
             edit.undo();
             this.fill(2);
-            ok = this.Tasks.Row("2")[atPred] === "1" && ok;
-            ok = this.Tasks.Emit("CellEdit", "2", atPred, "9") === false && ok;
-            ok = this.Tasks.Emit("CellEdit", "2", atPred, "2FS") === false && ok;
-            ok = this.Tasks.Emit("CellEdit", "2", atPred, "x") === false && ok;
-            ok = this.Tasks.Emit("CellEdit", "2", atPred, "") !== false &&
+            ok = Tasks.Row("2")[atPred] === "1" && ok;
+            ok = Tasks.Emit("CellEdit", "2", atPred, "9") === false && ok;
+            ok = Tasks.Emit("CellEdit", "2", atPred, "2FS") === false && ok;
+            ok = Tasks.Emit("CellEdit", "2", atPred, "x") === false && ok;
+            ok = Tasks.Emit("CellEdit", "2", atPred, "") !== false &&
                  edit.task(2).Links.length === 0 && ok;
             edit.undo();
             this.fill(2);
             ok = edit.task(2).Links.length === 1 &&
-                 this.Tasks.Row("2")[atPred] === "1" && ok;
-            print(`edit predecessors text=${this.Tasks.Row("2")[atPred]} ` +
+                 Tasks.Row("2")[atPred] === "1" && ok;
+            print(`edit predecessors text=${Tasks.Row("2")[atPred]} ` +
                   `links=${edit.task(2).Links.length}`);
 
             /* **The entry bar**: the current cell's whole text, and the same
@@ -8979,39 +8979,39 @@ export class MainForm extends Form {
              * derived cell without editing it, and Escape puts the value
              * back. */
             this.fill(2);
-            this.Tasks.Emit("CellEditor", "2", atDur);
-            ok = this.LblEntry.Text === Locale.Text("Duration") &&
-                 this.TxtEntry.Text === this.Tasks.Cell("2", atDur) &&
-                 this.TxtEntry.Enabled && ok;
-            this.TxtEntry.Text = "3d";
+            Tasks.Emit("CellEditor", "2", atDur);
+            ok = LblEntry.Text === Locale.Text("Duration") &&
+                 TxtEntry.Text === Tasks.Cell("2", atDur) &&
+                 TxtEntry.Enabled && ok;
+            TxtEntry.Text = "3d";
             ok = this.TxtEntry_Activate() !== false &&
                  edit.task(2).Duration === threeDays && ok;
             edit.undo();
             this.fill(2);
-            ok = this.TxtEntry.Text === this.Tasks.Cell("2", atDur) && ok;
+            ok = TxtEntry.Text === Tasks.Cell("2", atDur) && ok;
             this.fill(1);
-            ok = this.LblEntry.Text === Locale.Text("Duration") &&
-                 !this.TxtEntry.Enabled && ok;
-            this.TxtEntry.Text = "9d";
+            ok = LblEntry.Text === Locale.Text("Duration") &&
+                 !TxtEntry.Enabled && ok;
+            TxtEntry.Text = "9d";
             this.TxtEntry_KeyPress("Escape", false, false, false);
-            ok = this.TxtEntry.Text === this.Tasks.Cell("1", atDur) && ok;
-            print(`edit entry bar "${this.LblEntry.Text}"=` +
-                  `"${this.TxtEntry.Text}" enabled=${this.TxtEntry.Enabled}`);
+            ok = TxtEntry.Text === Tasks.Cell("1", atDur) && ok;
+            print(`edit entry bar "${LblEntry.Text}"=` +
+                  `"${TxtEntry.Text}" enabled=${TxtEntry.Enabled}`);
 
             /* **The bar's switch**: hidden until asked for -- Project 2013's
              * default -- and remembered. The check reads the setting first so
              * that toggling here leaves it exactly where it was. */
             const entryShown = Settings.Get("bintana-project.entrybar", false);
             this.MnuEntry_Click(true);
-            ok = this.EntryBar.Visible && ok;
+            ok = EntryBar.Visible && ok;
             this.MnuEntry_Click(false);
-            ok = !this.EntryBar.Visible && ok;
+            ok = !EntryBar.Visible && ok;
             this.MnuEntry_Click(entryShown);
-            ok = this.EntryBar.Visible === entryShown && ok;
+            ok = EntryBar.Visible === entryShown && ok;
 
             this.showColumns(remembered);
-            print(`edit columns=${this.Tasks.Columns.length} ` +
-                  `row=${this.Tasks.Row("2").length}`);
+            print(`edit columns=${Tasks.Columns.length} ` +
+                  `row=${Tasks.Row("2").length}`);
 
             /* The report: the bands are declared, the rows are the plan, and
              * the PDF is what a colleague who does not run the app opens. */
@@ -9134,12 +9134,12 @@ export class MainForm extends Form {
          * same list, and a check that counted the plan would only be right
          * until somebody filters. */
         const rows = this.chartRows();
-        let ok = this.Tasks.Count === rows.length;
+        let ok = Tasks.Count === rows.length;
 
         for (const task of rows) {
             const key = String(task.UID);
-            if (!this.Tasks.Exists(key)) { ok = false; continue; }
-            const row  = this.Tasks.Row(key);
+            if (!Tasks.Exists(key)) { ok = false; continue; }
+            const row  = Tasks.Row(key);
             const name = task.Milestone ? `◆ ${task.Name}` : task.Name;
             const at   = this.tableColumns().indexOf("duration");
             if (row[this.tableColumns().indexOf("name")] !== name ||
@@ -9147,12 +9147,12 @@ export class MainForm extends Form {
                 ok = false;
         }
 
-        this.Tasks.Key = rows.length ? String(rows[0].UID) : "";
+        Tasks.Key = rows.length ? String(rows[0].UID) : "";
         this.Tasks_Select();
         if (rows.length && this.selectedUID !== rows[0].UID) ok = false;
 
         print(`tree ${File.Name(this.path)} rows=${rows.length} ` +
-              `table=${this.Tasks.Count} ` +
+              `table=${Tasks.Count} ` +
               `selected=${this.selectedUID === null ? "-" : this.selectedUID} ` +
               `${ok ? "ok" : "FAILED"}`);
         return ok;
@@ -9227,7 +9227,7 @@ export class MainForm extends Form {
         this.saveChart(pdf, true);
         const pinfo = File.Info(pdf);
 
-        const dump = this.Gantt.Dump();
+        const dump = Gantt.Dump();
         const calls = dump ? dump.split("\n").length : 0;
         const rows = this.chartRows();
         let names = rows.length > 0;
@@ -9240,14 +9240,14 @@ export class MainForm extends Form {
         const range = this.chartRange();
         if (range) {
             const days = (range.to - range.from) / (24 * 3600 * 1000);
-            this.CmbScale.Index = 1;   // Day
+            CmbScale.Index = 1;   // Day
             this.CmbScale_Select();
-            scale = this.Gantt.MinWidth === Math.round(PAD + days * 30 + 8);
-            this.CmbScale.Index = 0;   // back to Auto
+            scale = Gantt.MinWidth === Math.round(PAD + days * 30 + 8);
+            CmbScale.Index = 0;   // back to Auto
             this.CmbScale_Select();
             /* And `Auto` asks for no floor at all, which is what leaves the
              * chart the pane's own width. */
-            scale = scale && this.Gantt.MinWidth === 0;
+            scale = scale && Gantt.MinWidth === 0;
         }
 
         /* The style, with a painter that records: the palette and the order.

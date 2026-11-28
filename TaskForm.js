@@ -468,25 +468,25 @@ export class TaskForm extends Form {
     /* La fila elegida trae sus valores a los campos, y Unlink la saca de la
      * copia: nada se escribe hasta el Aceptar. */
     Links_Select() {
-        const link = this.Links.Index >= 0 ? this.linkRows[this.Links.Index] : null;
-        this.BtnLinkDel.Enabled = !!link;
+        const link = Links.Index >= 0 ? this.linkRows[Links.Index] : null;
+        BtnLinkDel.Enabled = !!link;
         if (!link) return;
         const at = this.predChoices.indexOf(link.PredecessorUID);
-        this.CmbPred.Index = Math.max(at, 0);
-        this.CmbType.Index = LINK_INDEX[linkKind(link)];
-        this.SpinLag.Value = linkLagMinutes(this.project, link);
+        CmbPred.Index = Math.max(at, 0);
+        CmbType.Index = LINK_INDEX[linkKind(link)];
+        SpinLag.Value = linkLagMinutes(this.project, link);
     }
 
     /* Link agrega o actualiza la predecesora elegida -- una por par, como el
      * panel -- sobre la copia. */
     BtnLinkAdd_Click() {
-        const at = this.CmbPred.Index;
+        const at = CmbPred.Index;
         const predUID = at >= 0 ? this.predChoices[at] : null;
         if (predUID === null || predUID === undefined) {
             Message.Warning("Pick a predecessor first.");
             return;
         }
-        const type = this.CmbType.Index >= 0 ? LINK_ORDER[this.CmbType.Index] : 1;
+        const type = CmbType.Index >= 0 ? LINK_ORDER[CmbType.Index] : 1;
         const problem = linkProblem(this.project, predUID, this.task.UID, type);
         if (problem) {
             Message.Error(Locale.Text(problem));
@@ -498,7 +498,7 @@ export class TaskForm extends Form {
         this.links.push(new MspLink({
             PredecessorUID: predUID,
             Type: type,
-            LinkLag: Math.round(this.SpinLag.Value * 10),
+            LinkLag: Math.round(SpinLag.Value * 10),
             LagFormat: old && old.LagFormat && !isPercentLagFormat(old.LagFormat)
                      ? old.LagFormat : 3,
         }));
@@ -506,7 +506,7 @@ export class TaskForm extends Form {
     }
 
     BtnLinkDel_Click() {
-        const link = this.Links.Index >= 0 ? this.linkRows[this.Links.Index] : null;
+        const link = Links.Index >= 0 ? this.linkRows[Links.Index] : null;
         if (!link) return;
         this.links = this.links.filter((l) => l.PredecessorUID !== link.PredecessorUID);
         fillFormLinks(this, this.task, this.project);
@@ -515,13 +515,13 @@ export class TaskForm extends Form {
     Assignments_Select() { selectFormAssignment(this); }
 
     BtnAssignAdd_Click() {
-        const at = this.CmbAssignRes.Index;
+        const at = CmbAssignRes.Index;
         const resourceUID = at >= 0 ? this.resChoices[at] : null;
         if (resourceUID === null || resourceUID === undefined) {
             Message.Warning("Add a resource first.");
             return;
         }
-        const units = resourceNumber(this.TxtAssignUnits.Text);
+        const units = resourceNumber(TxtAssignUnits.Text);
         if (isNaN(units) || units <= 0) {
             Message.Error("Units must be a positive number.");
             return;
@@ -533,11 +533,11 @@ export class TaskForm extends Form {
     /* El presupuesto, de la asignación elegida: una pendiente todavía no
      * existe y no se presupuesta. */
     BtnAssignApply_Click() {
-        const row = this.Assignments.Index >= 0
-                  ? this.assignRows[this.Assignments.Index] : null;
+        const row = Assignments.Index >= 0
+                  ? this.assignRows[Assignments.Index] : null;
         if (!row || !row.assignment) return;
 
-        const budget = resourceNumber(this.TxtAssignBudget.Text);
+        const budget = resourceNumber(TxtAssignBudget.Text);
         if (isNaN(budget) || budget < 0) {
             Message.Error("The budget must be a number, or nothing.");
             return;
@@ -547,8 +547,8 @@ export class TaskForm extends Form {
     }
 
     BtnAssignDel_Click() {
-        const row = this.Assignments.Index >= 0
-                  ? this.assignRows[this.Assignments.Index] : null;
+        const row = Assignments.Index >= 0
+                  ? this.assignRows[Assignments.Index] : null;
         if (!row) return;
         if (row.pending)
             this.assignOps = this.assignOps.filter((op) => op !== row.pending);

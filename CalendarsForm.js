@@ -25,7 +25,7 @@ export class CalendarsForm extends Form {
     }
 
     fill() {
-        this.CalendarList.Clear();
+        CalendarList.Clear();
         /* The plan's calendars; a resource's own is the resource's. */
         this.rows = this.project.Calendars.filter(
             (c) => !isResourceCalendar(this.project, c));
@@ -33,7 +33,7 @@ export class CalendarsForm extends Form {
             const base = calendar.BaseCalendarUID
                        ? (this.calendar(calendar.BaseCalendarUID) || {}).Name || ""
                        : "";
-            this.CalendarList.Add([calendar.Name, base]);
+            CalendarList.Add([calendar.Name, base]);
         }
         this.CalendarList_Select();
     }
@@ -45,22 +45,22 @@ export class CalendarsForm extends Form {
     }
 
     CalendarList_Select() {
-        const picked = this.CalendarList.Index >= 0;
-        this.BtnCalEdit.Enabled = picked;
-        this.BtnCalDel.Enabled  = picked;
+        const picked = CalendarList.Index >= 0;
+        BtnCalEdit.Enabled = picked;
+        BtnCalDel.Enabled  = picked;
     }
 
     /* A copy of the picked calendar -- or of the plan's own when nothing is
      * picked -- opened right away so it gets a name. */
     BtnCalNew_Click() {
-        const source = this.CalendarList.Index >= 0
-                     ? this.rows[this.CalendarList.Index].UID
+        const source = CalendarList.Index >= 0
+                     ? this.rows[CalendarList.Index].UID
                      : this.project.CalendarUID;
         const uid = this.actions.add(source);
         this.fill();
         const at = this.rows.findIndex((c) => c.UID === uid);
         if (at >= 0) {
-            this.CalendarList.Select(at);
+            CalendarList.Select(at);
             this.CalendarList_Select();
         }
         this.actions.edit(uid, () => this.fill(), () => {
@@ -70,14 +70,14 @@ export class CalendarsForm extends Form {
     }
 
     BtnCalEdit_Click() {
-        if (this.CalendarList.Index < 0) return;
-        this.actions.edit(this.rows[this.CalendarList.Index].UID,
+        if (CalendarList.Index < 0) return;
+        this.actions.edit(this.rows[CalendarList.Index].UID,
                           () => this.fill());
     }
 
     BtnCalDel_Click() {
-        if (this.CalendarList.Index < 0) return;
-        const calendar = this.rows[this.CalendarList.Index];
+        if (CalendarList.Index < 0) return;
+        const calendar = this.rows[CalendarList.Index];
         if (calendar.UID === this.project.CalendarUID) {
             Message.Warning("The project's own calendar cannot be deleted.");
             return;
